@@ -70,7 +70,8 @@
       "homepage": "https://github.com/smixs/creative-director-skill",
       "license": "CC-BY-4.0",
       "category": "marketing",
-      "tags": ["advertising", "ideas"]
+      "tags": ["advertising", "ideas"],
+      "skills": ["./"]
     },
     {
       "name": "video-scripting",
