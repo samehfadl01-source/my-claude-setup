@@ -1,32 +1,61 @@
 ---
 name: sound-design
-description: Studio sound design, 4-layer audio mixing, Gemini TTS voiceover direction, and FFmpeg loudness normalization (-14 LUFS) for commercials and motion graphics.
+description: Voiceover, music, SFX and the final audio mix for ads and motion graphics. Use when writing a voiceover script, directing Gemini TTS in Arabic or English, getting word timestamps for captions, ducking music under speech, or bringing audio to -14 LUFS.
+allowed-tools: Bash("${CLAUDE_SKILL_DIR}/scripts/mix_audio.sh" *)
 ---
 
 # Sound Design, Voiceover & Mixing
 
-Great visuals look twice as expensive when the audio mix is broadcast-ready. Follow this pipeline:
+## 1. Audio first
 
-1. **Audio-First Timeline**
-   - Generate or lock the **voiceover `.wav`** and extract word-level timestamps with `faster-whisper` **before** finalizing visual cut timing.
-   - Land visual impacts and kinetic text peaks on or `1–2 frames` (`33–66ms`) after SFX transients so cuts feel razor-sharp.
+- Lock the voiceover and take its word timestamps **before** locking the picture cuts.
+- Land visual hits on the SFX transient or `1–2` frames after it, never before.
 
-2. **The 4-Layer Studio Audio Stack**
-   1. **Voiceover / Dialogue (Hero Layer):** Centered mono, clean high-pass filter (`80Hz`), gentle compression (`~3:1`), clear `2–5 kHz` vocal presence.
-   2. **SFX & Motion Foley:**
-      - Subtle risers (`0.3s–0.8s`) leading into scene reveals.
-      - Directional whooshes/swishes (`-14 dB` to `-18 dB` below VO) matching transition speed.
-      - Crisp micro-clicks/ticks on UI or data callouts. Never let SFX mask consonants in dialogue.
-   3. **Music Bed:** Match BPM to cut cadence; choose instrumental stems without vocals competing against voiceover. Apply **automatic sidechain ducking** (`-12 dB` to `-18 dB` reduction while voiceover is active, smooth release `250–400ms` during pauses).
-   4. **Ambience / Room Tone:** Low-level atmospheric bed (`-32 dB` to `-40 dB`) in cinematic edits so silent beats never sound abruptly cut off.
+## 2. Four layers
 
-3. **Voiceover Script & Gemini TTS Direction**
-   - Pace copy realistically: **`130–145 words/min`** in Arabic, **`140–160 words/min`** in English (leave `0.3s–0.6s` breathing room between major beats).
-   - **Arabic clarity:** Add diacritics (**تشكيل**) on ambiguous words, write tricky numbers in full Arabic words where pronunciation matters, and insert explicit pacing/performance cues (e.g., `[warm, confident, medium pace]`, `[pause 0.4s]`).
-   - Always ask for uncompressed **`.wav`** (`48kHz`) output rather than compressed MP3 for clean mixing.
+1. **Voice (hero):** centered, high-pass at `80Hz`, gentle `3:1` compression.
+2. **SFX:** risers (`0.3–0.8s`) into reveals, whooshes `14–18 dB` below the voice, small ticks on UI and data. Never on top of a consonant.
+3. **Music:** instrumental, tempo matched to the cuts, ducked under the voice with a `250–400ms` release.
+4. **Ambience:** a low room tone (`-32` to `-40 dB`) in cinematic edits, so silence never sounds like a dropout.
 
-4. **Broadcast Loudness & FFmpeg Mastering**
-   - Target integrated loudness: **`-14 LUFS`** (True Peak `<= -1.5 dBTP`) for YouTube/Web/Commercial ads, or **`-16 LUFS`** for mobile-first Reels/Shorts explainers.
-   - Never ship un-normalized audio or raw clipping peaks. Use `__STUDIO_SCRIPTS_DIR__/mix_audio.sh` to clean dialogue, sidechain-duck music, and normalize loudness automatically.
+## 3. Voiceover script and Gemini TTS
 
-User request: $ARGUMENTS
+- Pace: **130–145 words/min** in Arabic, **140–160** in English, with `0.3–0.6s` of air between beats.
+- Arabic: write the dialect as it is spoken, add tashkeel to ambiguous words, and spell tricky numbers out.
+- Gemini 3.8 TTS (`gemini-3.8-flash-tts`; Egyptian and Standard Arabic) reads the text **word for word**, so a direction such as `[warm, confident]` is spoken aloud. Give every scene in two parts:
+  - **Style** (its own field, a few words, often empty): `warm and confident`.
+  - **Text**: only the spoken words. Pauses come from punctuation, `...`, `<short pause>` or `<long pause>`; sounds from `<breath>`, `<sigh>`, `<laugh>`.
+- Pick or design one voice and keep it for the whole film. Long "director's notes" make it drift.
+- It returns 24 kHz mono WAV. That is fine: the mixer below converts to 48 kHz stereo.
+
+## 4. Word timestamps
+
+Give Whisper the script. Without it, Egyptian Arabic comes back misspelled; with it, the words match the script and only the timing is measured. It reads about 220 tokens of the script, so run long films scene by scene.
+
+```python
+from faster_whisper import WhisperModel  # pip install faster-whisper
+
+script = open("scene01.txt", encoding="utf-8").read()
+model = WhisperModel("large-v3-turbo", device="auto", compute_type="auto")
+segments, _ = model.transcribe(
+    "scene01.wav", language="ar", word_timestamps=True, vad_filter=True, initial_prompt=script
+)
+words = [{"text": w.word.strip(), "start": w.start, "end": w.end} for s in segments for w in s.words]
+```
+
+Compare the words with the script before using them as captions.
+
+## 5. Mix and master
+
+```bash
+"${CLAUDE_SKILL_DIR}/scripts/mix_audio.sh" --vo voice.wav --music music.mp3 --duration 30 --out master.wav
+```
+
+It levels any recording, sets the music about 8 dB below the voice in the gaps and 18 dB below it under speech, fades the music out, and prints the measured result. Pass the video's length as `--duration`, so the music covers the end card. `--help` lists the options.
+
+| Delivery | Loudness | True peak |
+| :-- | :-- | :-- |
+| YouTube, Reels, TikTok, Shorts, web | `-14 LUFS` | `-1.5 dBTP` or lower |
+| TV | `-23 LUFS` (EBU R128) or `-24` (ATSC A/85): follow the channel's spec | per spec |
+
+Place SFX and ambience on the timeline in HyperFrames or Remotion, then check the final render with the `video-qa` skill.

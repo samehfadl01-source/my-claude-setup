@@ -1,8 +1,11 @@
 #!/bin/bash
-# Installs tools in tools/, studio scripts in scripts/, templates in templates/,
-# skills in skills/, and global instructions for Claude Code.
-# Pass --skills-only (or set SKIP_TOOLS=1) to skip running tools/*.sh.
-set -euo pipefail
+# Sets the studio up on a computer or in a cloud session:
+#   1. the plugins listed in .claude-plugin/marketplace.json
+#   2. the studio's rules (CLAUDE.global.md), as ~/.claude/rules/creative-studio.md
+#   3. OpenMontage, beside this folder (--skills-only leaves it out)
+# Run it again to update. Old copies move to ~/.claude/backups/my-claude-setup/.
+# A step that fails prints a warning, and the rest still runs.
+set -uo pipefail
 
 SKIP_TOOLS="${SKIP_TOOLS:-0}"
 for arg in "$@"; do
@@ -19,61 +22,83 @@ for arg in "$@"; do
   esac
 done
 
+NAME=my-claude-setup
+GITHUB=samehfadl01-source/$NAME
 REPO="$(cd "$(dirname "$0")" && pwd)"
-WS="$(dirname "$REPO")"
-cd "$WS"
+CONFIG="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+BACKUP="$CONFIG/backups/$NAME/$(date +%Y%m%d-%H%M%S)"
 
-if [ "$SKIP_TOOLS" != "1" ]; then
-  for t in "$REPO"/tools/*.sh; do
-    [ -f "$t" ] || continue
-    echo "==> $(basename "$t")"
-    (cd "$WS" && bash "$t") || echo "  [warn] $(basename "$t") failed"
-  done
+warn() { echo "  [warn] $*" >&2; }
+
+put_away() {
+  [ -e "$1" ] || return 0
+  mkdir -p "$BACKUP" && mv "$1" "$BACKUP/" || warn "could not move $1"
+}
+
+find_claude() {
+  command -v claude && return
+  # Claude Desktop on a Mac brings its own copy.
+  ls -t "$HOME/Library/Application Support/Claude/claude-code"/*/*/claude.app/Contents/MacOS/claude 2>/dev/null | head -1
+}
+
+# The skills that used to be copied into ~/.claude/skills. Left there, they would load twice.
+old_skills() {
+  case "$1" in
+    creative-studio) ls "$REPO/skills" ;;
+    hyperframes) echo hyperframes hyperframes-cli hyperframes-registry media-use reverse-any-video style-sampling ;;
+    *) echo "$1" ;;
+  esac
+}
+
+echo "==> Plugins"
+CLAUDE="$(find_claude)"
+if [ -z "$CLAUDE" ]; then
+  warn "Claude Code was not found. In Claude, open Plugins > Add > Add marketplace and enter $GITHUB"
 else
-  echo "==> Skipping tools installation (--skills-only)"
-fi
-
-SCRIPTS_DEST="$HOME/.claude/scripts"
-TEMPLATES_DEST="$HOME/.claude/templates"
-mkdir -p "$SCRIPTS_DEST" "$TEMPLATES_DEST" "$HOME/.claude/skills"
-
-for sc in "$REPO"/scripts/*.sh; do
-  [ -f "$sc" ] || continue
-  cp "$sc" "$SCRIPTS_DEST/$(basename "$sc")"
-  chmod +x "$SCRIPTS_DEST/$(basename "$sc")"
-done
-
-if [ -d "$REPO/templates" ]; then
-  rm -rf "$TEMPLATES_DEST"
-  cp -R "$REPO/templates" "$TEMPLATES_DEST"
-fi
-
-SED_EXPR="s#__OPENMONTAGE_DIR__#$WS/OpenMontage#g; s#__WORKSPACE__#$WS#g; s#__STUDIO_SCRIPTS_DIR__#$SCRIPTS_DEST#g; s#__TEMPLATES_DIR__#$TEMPLATES_DEST#g"
-
-installed_skills=""
-for s in "$REPO"/skills/*/; do
-  [ -d "$s" ] || continue
-  s="${s%/}"
-  name="$(basename "$s")"
-  dest="$HOME/.claude/skills/$name"
-  rm -rf "$dest"
-  cp -R "$s" "$dest"
-  if [ -f "$dest/SKILL.md" ]; then
-    tmp_file="$(mktemp)"
-    sed "$SED_EXPR" "$dest/SKILL.md" > "$tmp_file"
-    mv "$tmp_file" "$dest/SKILL.md"
+  if "$CLAUDE" plugin marketplace list 2>/dev/null | grep -q "> $NAME\$"; then
+    "$CLAUDE" plugin marketplace update "$NAME" || warn "the plugin list was not updated"
+  else
+    # From GitHub, so updates keep coming; from this folder when GitHub cannot be reached.
+    "$CLAUDE" plugin marketplace add "https://github.com/$GITHUB.git" ||
+      "$CLAUDE" plugin marketplace add "$REPO" || warn "the plugin list was not added"
   fi
-  installed_skills="$installed_skills $name"
-done
-
-tmp_claude="$(mktemp)"
-sed "$SED_EXPR" "$REPO/CLAUDE.global.md" > "$tmp_claude"
-if [ -f "$REPO/CLAUDE.local.md" ]; then
-  printf '\n' >> "$tmp_claude"
-  cat "$REPO/CLAUDE.local.md" >> "$tmp_claude"
+  installed="$("$CLAUDE" plugin list 2>/dev/null)"
+  for plugin in creative-studio hyperframes remotion motion-design creative-director; do
+    other="$(echo "$installed" | grep -o " $plugin@[^ ]*" | grep -v -E "@($NAME|synced|inline)\$")"
+    if [ -n "$other" ]; then
+      echo "  kept$other, which is already installed"
+      continue
+    fi
+    action=install
+    if echo "$installed" | grep -q " $plugin@$NAME\$"; then action=update; fi
+    if "$CLAUDE" plugin "$action" "$plugin@$NAME"; then
+      for skill in $(old_skills "$plugin"); do put_away "$CONFIG/skills/$skill"; done
+    else
+      warn "$plugin: $action failed"
+    fi
+  done
 fi
-mv "$tmp_claude" "$HOME/.claude/CLAUDE.md"
 
-echo "==> Skills installed:${installed_skills:- none}"
-echo "==> Studio scripts: $SCRIPTS_DEST"
-echo "==> Studio templates: $TEMPLATES_DEST"
+echo "==> Rules"
+for old in scripts/mix_audio.sh scripts/video_qa.sh scripts/export_social.sh \
+  templates/shot-sheet-template.md templates/hyperframes-rtl-starter; do
+  put_away "$CONFIG/$old"
+done
+if head -1 "$CONFIG/CLAUDE.md" 2>/dev/null | grep -qx "# Creative Video Production Studio"; then
+  put_away "$CONFIG/CLAUDE.md" # written by an older version of this script
+fi
+rmdir "$CONFIG/scripts" "$CONFIG/templates" 2>/dev/null
+mkdir -p "$CONFIG/rules"
+cp "$REPO/CLAUDE.global.md" "$CONFIG/rules/creative-studio.md" && echo "  $CONFIG/rules/creative-studio.md"
+if [ -f "$REPO/CLAUDE.local.md" ]; then
+  cp "$REPO/CLAUDE.local.md" "$CONFIG/rules/creative-studio.local.md" && echo "  $CONFIG/rules/creative-studio.local.md"
+fi
+
+if [ "$SKIP_TOOLS" != 1 ]; then
+  echo "==> OpenMontage"
+  (cd "$(dirname "$REPO")" && bash "$REPO/skills/openmontage/scripts/setup_openmontage.sh") ||
+    warn "OpenMontage was not set up"
+fi
+
+if [ -d "$BACKUP" ]; then echo "==> Old copies are in $BACKUP"; fi
+echo "==> Done. Restart Claude Code, or quit and reopen the app, to load the changes."

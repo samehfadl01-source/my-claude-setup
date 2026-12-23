@@ -1,42 +1,59 @@
 ---
 name: cinema-camera
-description: Cinematography grammar, shot scales, motivated camera moves, lighting setups, and structured Veo prompt direction for commercial and cinematic videos.
+description: Cinematography and AI video prompts. Use when planning shots, a storyboard or a shot sheet, choosing shot scale, lens, lighting or camera movement, or writing a prompt for Gemini Omni, Veo, Google Flow, Kling, Runway or any other AI video model.
 ---
 
-# Cinematography, Camera & AI Shot Direction
+# Cinematography & AI Shot Direction
 
-Use this guide when planning storyboards, shot sheets, or generating AI video prompts (e.g., Veo):
+## 1. Shot scale
 
-1. **Shot Scale Grammar (Every Cut Needs a Purpose)**
-   - **`EWS / WS` (Extreme Wide / Wide):** Establish world, scale, architecture, or environmental mood.
-   - **`MS / MCU` (Medium / Medium Close-Up):** Core storytelling, human action, and relatable product usage.
-   - **`CU / ECU` (Close-Up / Extreme Close-Up):** Emotional peak, tactile surface detail, luxury product hero, and dramatic tension.
-   - **`OTS / POV` (Over-the-Shoulder / Point-of-View):** Put the viewer directly inside the character's or user's perspective.
-   - **Cut Rule:** Change both **shot scale** and **angle** noticeably between consecutive cuts (`>= 30°` angle shift or clear scale jump) to avoid awkward jump cuts.
+- **EWS / WS:** world, scale, architecture, mood.
+- **MS / MCU:** story, human action, product in use.
+- **CU / ECU:** emotion, texture, luxury product hero, tension.
+- **OTS / POV:** puts the viewer inside the character's view.
+- **Cut rule:** change both scale and angle between cuts (at least `30°`, or a clear jump in scale), or it reads as a jump cut.
 
-2. **Motivated Camera Movement**
-   - **Slow Dolly In:** Builds intimacy, reveals detail, raises emotional stakes.
-   - **Pull Back / Dolly Out:** Reveals broader context, surprise scale, or isolation.
-   - **Lateral Tracking / Truck:** Drives forward momentum and commercial energy.
-   - **Crane / Jib Rise:** Reveals grandeur, finale payoff, or hero transition.
-   - **Subtle Handheld Drift:** Adds documentary authenticity and human warmth.
-   - **Whip Pan / Speed Ramp:** High-energy commercial bridge between scenes (pair with whoosh SFX).
+## 2. Motivated movement
 
-3. **Lens & Lighting Recipes**
-   - **`24mm` wide:** Environmental drama, dynamic perspective, architectural sweep.
-   - **`35mm` classic:** Balanced cinematic storytelling and natural movement.
-   - **`50mm / 85mm`:** Flattering shallow depth of field (`f/1.8–f/2.8`) isolating subject/product from soft bokeh.
-   - **Lighting Structure:** Define **Key Light** (direction + softness/hardness), **Rim/Hair Light** (subject separation from background), and **Color Contrast** (e.g., warm practical tungsten vs cool ambient twilight, or crisp diffused commercial softbox).
+- **Slow dolly in:** intimacy, detail, rising stakes.
+- **Pull back:** context, surprise scale, isolation.
+- **Lateral track:** momentum and commercial energy.
+- **Crane rise:** grandeur, finale, hero reveal.
+- **Handheld drift:** documentary warmth.
+- **Whip pan or speed ramp:** high-energy bridge, paired with a whoosh.
 
-4. **5-Part Veo Shot Prompt Formula**
-   Write each ready-to-paste AI shot prompt using this exact structure:
-   1. **Camera & Lens:** Shot scale, lens look, exact single camera move and pace (`Slow dolly-in on an 85mm lens...`).
-   2. **Subject & Action:** One clear, continuous physical action doable inside 4–8 seconds.
-   3. **Environment & Lighting:** Physical setting, time of day, key/rim light quality, surface reflections.
-   4. **Color & Texture:** Palette, contrast, subtle organic film grain, atmospheric depth (haze/dust/rain).
-   5. **Guardrails:** Keep composition clean with negative space for post-added typography; explicitly avoid rendered text, warped logos, or crowded multi-character actions inside AI video shots (add all titles/UI in Remotion or HyperFrames).
+## 3. Lens and light
 
-5. **Pre-Production Shot Sheet**
-   Before producing clips or writing scene code, align the edit in a Shot Sheet (`__TEMPLATES_DIR__/shot-sheet-template.md`) mapping Timecode, Shot/Camera, VO Line, SFX, and Motion Overlay.
+- `24mm`: environment, dynamic perspective. `35mm`: natural storytelling. `50–85mm` at `f/1.8–2.8`: the subject against soft bokeh.
+- Name the **key light** (direction, soft or hard), the **rim light** that separates the subject, and the **color contrast** (warm tungsten against cool twilight, or a clean commercial softbox).
 
-User request: $ARGUMENTS
+## 4. AI shot prompt: six parts
+
+Write the prompt in English even for an Arabic brief, one paragraph per shot:
+
+1. **Shot:** "Single continuous shot, no scene cuts", scale, lens, and one camera move with its pace. Without that first phrase, Gemini Omni cuts the clip into several shots.
+2. **Subject and action:** one clear action that fits the clip's length. For more beats use timecodes: `[0-3s] … [3-8s] …`.
+3. **Place and light:** setting, time of day, key and rim light, reflections.
+4. **Look:** palette, contrast, grain, haze, dust or rain.
+5. **Sound:** the clip comes with its own audio, so say what you want: natural sound only, "No dialogue. No music.", since the voiceover and music are added in the mix.
+6. **Keep out:** plain sentences at the end: "No on-screen text, no logos." Ask for empty space where the title goes; titles and Arabic text are added in HyperFrames or Remotion.
+
+> Single continuous shot, no scene cuts. Slow dolly-in, close-up on an 85mm lens. A glass of tea on dark walnut; steam curls up as a hand sets down a spoon. Late-afternoon sun from camera left, a soft edge light on the rim. Warm amber and deep brown, gentle film grain, light haze. Natural sound: a quiet café, the spoon touching wood. No dialogue, no music, no on-screen text. Empty space in the upper third.
+
+**Consistency:** make the keyframe as a still image first, then image-to-video. Reuse the same reference images and the same look sentence in every prompt. When editing a clip, ask for one short change and end with "Keep everything else the same."
+
+**Google's models** (December 2026; check the app before promising a length or a size):
+
+| | Gemini Omni Flash 1.2 | Veo 3.1 Lite |
+| :-- | :-- | :-- |
+| Where | Google Flow, Gemini API (`gemini-omni-1.2-flash`) | Google Flow. The Veo 3.1 previews left the Gemini API on 22 October 2026 |
+| Clip length | 3–10 s, up to 15 s in the API or with a Google AI plan | 4, 6 or 8 s |
+| Longer | extend by 3–10 s a turn, up to 30 s | no |
+| References | up to 6 images; first and last frame | first and last frame; ingredients in 8 s clips |
+| Size | cheap 360p drafts, 720p, upscale to 1080p or 4K | 720p |
+
+For other models use the same six parts and take length, ratio and negative-prompt rules from the model's own guide.
+
+## 5. Shot sheet
+
+Before generating clips or writing scenes, fill in `${CLAUDE_SKILL_DIR}/assets/shot-sheet-template.md`: timecode, shot and camera, voiceover line, SFX, on-screen text.

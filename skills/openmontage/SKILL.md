@@ -1,24 +1,17 @@
 ---
 name: openmontage
-description: Orchestrate end-to-end video production with OpenMontage, Studio Direction skills, Remotion, HyperFrames, and FFmpeg.
+description: Produce a full video end to end with OpenMontage and the studio skills. Use when a video needs a pipeline from brief to delivery (script, voiceover, AI shots, captions, edit, mix, export), or when the user mentions OpenMontage.
 ---
 
 # OpenMontage Studio Pipeline
 
-1. **Project-Local Rules First:** Check the active project's `CLAUDE.md` / `PLAYBOOK.md` first. If the project locks a renderer, design system, or opts out of the OpenMontage pipeline, follow project-local rules.
-2. **Pre-Production Direction:** Before writing scene code or prompts, establish a clear brief & Shot Sheet (`__TEMPLATES_DIR__/shot-sheet-template.md`):
-   - Topic, target audience, and **2.5-second opening hook**
-   - Duration and aspect ratio (`16:9`, `9:16`, `1:1`)
-   - Visual tone / style and any reference video
-   - Voiceover language / dialect (e.g., Egyptian Arabic, MSA, English)
-   - Load the studio direction skills as needed: `/art-direction`, `/motion-craft`, `/cinema-camera`, `/sound-design`, and `/rtl-motion` (for Arabic/RTL).
-3. **OpenMontage Routing:** For pipeline projects, `cd __OPENMONTAGE_DIR__` and read `AGENT_GUIDE.md` fully before acting; follow its routing rules.
-4. **Hybrid AI & Motion Workflow (No External Video/TTS API Key Required):**
-   - **AI Video Shots:** Write consistent ready-to-paste Veo prompts following `/cinema-camera` (clean compositions without garbled AI text).
-   - **Voiceover:** Write the script per scene with performance/pacing cues and Arabic diacritics where helpful, requesting `.wav` (`48kHz`) audio.
-   - **Timing & Captions:** Align cuts and kinetic captions to audio using `faster-whisper` word-level timestamps.
-   - **Audio Mix & Export:** Use `__STUDIO_SCRIPTS_DIR__/mix_audio.sh` (voice clarity + music sidechain ducking + `-14 LUFS` normalization) and `__STUDIO_SCRIPTS_DIR__/export_social.sh`.
-5. **Pre-Delivery QA Gate:** Run `/video-qa` (`__STUDIO_SCRIPTS_DIR__/video_qa.sh`) on every finished render and inspect the contact sheet before delivering.
-6. **Delivery:** Deliver the verified full-resolution render cleanly and reply concisely in the user's language (Egyptian Arabic when prompted in Arabic).
-
-User request: $ARGUMENTS
+1. **Project rules first.** Read the project's `CLAUDE.md` or `PLAYBOOK.md`. If it locks a renderer or a design system, or opts out of OpenMontage, follow it.
+2. **Find OpenMontage:** `bash "${CLAUDE_SKILL_DIR}/scripts/setup_openmontage.sh" --where` prints its folder. If it prints nothing, offer to install it with the same script and no arguments: it clones into `./OpenMontage`, or into `$OPENMONTAGE_DIR` when that is set.
+3. **Brief and shot sheet** before any code or prompt: topic, audience, hook for the first 2.5 seconds, duration, ratio, tone, reference video, and voiceover language or dialect. The `cinema-camera` skill has the template.
+4. **Follow the pipeline.** Work inside the OpenMontage folder, read `AGENT_GUIDE.md` in full, and follow its routing.
+5. **Without paid API keys:**
+   - **Shots:** write ready-to-paste prompts with the `cinema-camera` skill, for the user to run in Google Flow or another app.
+   - **Voiceover:** write the text and the style for each scene with the `sound-design` skill, for the user to run in Google AI Studio.
+   - **Timing:** word timestamps from the voiceover drive the cuts and the captions (`sound-design`).
+   - **Design and motion:** `art-direction` and `motion-craft`, plus `rtl-motion` for Arabic.
+6. **Mix, check, deliver:** master the audio with `sound-design`, then run `video-qa` on the final file. Deliver only what passes.

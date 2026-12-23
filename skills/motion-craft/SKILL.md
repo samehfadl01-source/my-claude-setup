@@ -1,32 +1,39 @@
 ---
 name: motion-craft
-description: Professional motion graphics principles, easing curves, pacing, stagger cadence, and motivated transitions for Remotion and HyperFrames.
+description: Motion principles for Remotion, HyperFrames and GSAP. Use when animating text, UI or scenes, choosing an easing curve or spring settings, timing beats and staggers, planning the hook of an ad or reel, or picking a transition between shots.
 ---
 
 # Motion Craft & Pacing
 
-Apply these rules whenever animating components, kinetic typography, or scene transitions:
+## 1. Principles
 
-1. **Core Motion Principles**
-   - **No flat `linear` UI motion:** Never use `linear` easing for entrances, exits, scales, or camera slides. Reserve `linear` strictly for continuous ambient textures, infinite marquees, or steady rotation loops.
-   - **Anticipation & Follow-Through:** Major hero entrances or scene shifts benefit from subtle overshoot (`2%–5%` in playful/ad work; zero bounce in luxury/corporate work) or a subtle secondary layer lagging by `60–120ms`.
-   - **Staging:** Dim, blur, or scale down background layers slightly (`opacity: 0.35–0.6` or subtle `blur(4px)`) when a foreground callout takes focus.
+- **No linear entrances, exits, scales or camera moves.** Linear is for marquees, progress bars, steady rotation and ambient texture.
+- **Anticipation and follow-through:** a hero entrance may overshoot by `2–5%` in playful work and never in luxury or corporate work; a secondary layer can lag by `60–120ms`.
+- **Staging:** when a callout takes focus, dim (`0.35–0.6` opacity), blur (about `4px`) or scale down what is behind it.
+- Position and scale may bounce. Opacity and color never do.
 
-2. **Easing Curve Recipes**
-   - **Enter / Reveal (fast out, smooth settle):** `cubic-bezier(0.16, 1, 0.3, 1)` or overdamped spring (`damping: 22–28`, `stiffness: 170–220`).
-   - **Exit / Clear (smooth wind-up, fast out):** `cubic-bezier(0.7, 0, 0.84, 0)` — exits should run **60%–75% as long** as entrances.
-   - **UI Snap / Energetic Ad Pop:** `cubic-bezier(0.34, 1.35, 0.64, 1)`.
-   - **Smooth Morph / Camera Drift:** `cubic-bezier(0.45, 0, 0.55, 1)`.
+## 2. Curves
 
-3. **Pacing, Timing & Hook Discipline**
-   - **First 2.5 Seconds (The Hook):** Motion and visual intrigue must begin on frames `0–3`. Never open an ad or reel with a slow fade from black or empty pause.
-   - **Beat Rhythm:** Target **`1.5s–3.5s` per visual idea** in commercial ads, and **`3.0s–6.0s`** in narrative explainers.
-   - **Micro-Stagger Cap:** Stagger list items or words by **`40ms–90ms`**, capping total stagger delay under `400ms` so the viewer never waits passively to read.
-   - **Timing Ranges:** Micro-interactions/text pops `180ms–320ms`; major scene transitions `450ms–700ms`.
+| Use | CSS, or `Easing.bezier()` in Remotion | GSAP |
+| :-- | :-- | :-- |
+| Enter: fast start, long settle | `cubic-bezier(0.16, 1, 0.3, 1)` | `expo.out` |
+| Exit: slow start, fast leave | `cubic-bezier(0.7, 0, 0.84, 0)` | `expo.in` |
+| Snap: 4% overshoot for ads and UI pops | `cubic-bezier(0.34, 1.35, 0.64, 1)` | `back.out(1.1)` |
+| Drift: morphs and camera moves | `cubic-bezier(0.45, 0, 0.55, 1)` | `power1.inOut` |
 
-4. **Motivated Transitions & Render Performance**
-   - Connect adjacent scenes using **motivated transitions** (match-cut on shared shape/color, directional push following subject velocity, Z-depth zoom through, or mask wipe aligned with an SFX transient) — avoid random unrelated dissolves.
-   - Animate GPU-composited properties only (`transform`, `opacity`, `clip-path`). Never animate layout-thrashing properties (`width`, `height`, `top`, `left`, `margin`).
-   - Use **`60fps`** for crisp UI demos and fast kinetic ads; **`30fps`** (or `24fps` for cinematic AI edits) for standard explainers.
+**Springs (Remotion):** a spring stops bouncing once `damping >= 2 × √(stiffness × mass)`. For a settle with no bounce use `{ stiffness: 200, damping: 29 }` or `overshootClamping: true`; for a 4% pop use `{ stiffness: 200, damping: 20 }`. The default (`100` / `10`) overshoots by 16%.
 
-User request: $ARGUMENTS
+## 3. Pacing
+
+- **Hook, first 2.5 s:** motion starts on frames `0–3`. Frame 0 is also the thumbnail, so it already shows the face, the result or the key phrase. No fade from black.
+- **Beats:** `1.5–3.5s` per idea in ads, `3–6s` in explainers.
+- **Stagger:** `40–90ms` between words or items, at most `400ms` in total.
+- **Durations:** text pops and micro-interactions `180–320ms`, scene transitions `450–700ms`, exits `60–75%` of their entrance.
+- **Holds:** a line to read stays about `0.5s` plus `0.3s` per word; the last line of the film at least `2s`.
+
+## 4. Transitions and rendering
+
+- Every transition has a cause on screen: a match cut on shape or color, a push along the subject's motion, a zoom through an object, a wipe on an SFX hit. No random dissolves.
+- Animate `transform`, `opacity` and `clip-path`. Animating `width`, `height`, `top`, `left` or `margin` makes text jitter between pixels.
+- Every frame must be a function of time, because the renderer seeks. Use `useCurrentFrame()` in Remotion and a paused timeline in HyperFrames, never CSS transitions, `setTimeout` or `requestAnimationFrame`.
+- `60fps` for UI demos and fast kinetic ads, `30fps` for explainers and social, `24fps` for cinematic AI edits.

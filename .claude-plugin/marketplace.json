@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-marketplace.json",
+  "name": "my-claude-setup",
+  "owner": {
+    "name": "samehfadl01-source",
+    "url": "https://github.com/samehfadl01-source"
+  },
+  "description": "One place for a video studio's Claude plugins: the studio's own skills, plus the makers' official HyperFrames, Remotion, motion-design and creative-director skills, always at their latest version.",
+  "plugins": [
+    {
+      "name": "creative-studio",
+      "source": "./",
+      "category": "design",
+      "tags": ["video", "motion-graphics", "arabic"]
+    },
+    {
+      "name": "hyperframes",
+      "displayName": "HyperFrames",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/heygen-com/hyperframes.git",
+        "path": "skills"
+      },
+      "description": "HeyGen's official HyperFrames skills: write HTML, render video.",
+      "author": { "name": "HeyGen", "url": "https://hyperframes.heygen.com" },
+      "homepage": "https://github.com/heygen-com/hyperframes",
+      "license": "Apache-2.0",
+      "category": "design",
+      "tags": ["video", "motion-graphics", "html"],
+      "skills": ["./"]
+    },
+    {
+      "name": "remotion",
+      "displayName": "Remotion",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/remotion-dev/claude-code-plugin.git"
+      },
+      "description": "Remotion's official skills: make videos with React.",
+      "author": { "name": "Remotion", "url": "https://www.remotion.dev" },
+      "homepage": "https://github.com/remotion-dev/claude-code-plugin",
+      "license": "MIT",
+      "category": "design",
+      "tags": ["video", "motion-graphics", "react"]
+    },
+    {
+      "name": "motion-design",
+      "displayName": "Motion Design",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/LottieFiles/motion-design-skill.git"
+      },
+      "description": "LottieFiles' official motion design skill: timing, easing, choreography and Lottie.",
+      "author": { "name": "LottieFiles", "url": "https://lottiefiles.com" },
+      "homepage": "https://github.com/LottieFiles/motion-design-skill",
+      "license": "MIT",
+      "category": "design",
+      "tags": ["motion-graphics", "lottie"]
+    },
+    {
+      "name": "creative-director",
+      "displayName": "Creative Director",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/smixs/creative-director-skill.git",
+        "path": "creative-director"
+      },
+      "description": "Serge Shima's creative director skill: campaign ideas, scoring and a library of award-winning cases.",
+      "author": { "name": "Serge Shima", "url": "https://github.com/smixs" },
+      "homepage": "https://github.com/smixs/creative-director-skill",
+      "license": "CC-BY-4.0",
+      "category": "marketing",
+      "tags": ["advertising", "ideas"]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "creative-studio",
+  "displayName": "Creative Studio",
+  "description": "Direction, motion, camera, sound, Arabic RTL and quality checks for motion graphics, ads and cinematic AI video with HyperFrames, Remotion and FFmpeg.",
+  "author": {
+    "name": "samehfadl01-source",
+    "url": "https://github.com/samehfadl01-source"
+  },
+  "homepage": "https://github.com/samehfadl01-source/my-claude-setup",
+  "repository": "https://github.com/samehfadl01-source/my-claude-setup",
+  "license": "MIT",
+  "keywords": ["video", "motion-graphics", "remotion", "hyperframes", "ffmpeg", "arabic", "rtl", "sound-design", "ai-video"]
+}

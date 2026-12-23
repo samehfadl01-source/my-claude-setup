@@ -1,67 +1,104 @@
 # my-claude-setup — Creative Video Production Studio
 
-An open-source **Claude Code Creative Production Studio** for **Motion Graphics**, **Commercial Ads**, and **Cinematic AI Video** — built around **Remotion**, **HyperFrames**, **OpenMontage**, **FFmpeg**, and **faster-whisper**, with first-class **Arabic / RTL** craftsmanship.
+A video studio for **Claude**: motion graphics, commercial ads and cinematic AI video with **HyperFrames**, **Remotion**, **FFmpeg** and **OpenMontage**, and first-class **Arabic / RTL** craft. One repository, five plugins, the same tools on every device.
 
-## Studio Skills (`skills/`)
+## Install
 
-Each skill installs into `~/.claude/skills/` and appears in Claude Code's `/` menu:
+**On your Claude account, for every device.** In [claude.ai](https://claude.ai/customize/plugins) or the desktop app, open **Plugins → Add → Add marketplace**, enter `samehfadl01-source/my-claude-setup`, turn on **Sync automatically**, then add the plugins you want. They follow your account to the web, desktop, mobile and cloud sessions.
 
-| Skill | Focus |
-| :--- | :--- |
-| **`art-direction`** | Visual hierarchy, 60-30-10 color balance, contrast scrims, lighting depth, and `9:16` / `16:9` safe zones. |
-| **`motion-craft`** | Motion principles, non-linear easing curves, `0–2.5s` commercial hooks, stagger caps, and motivated transitions. |
-| **`cinema-camera`** | Shot-scale grammar, camera movement motivation, lens/lighting recipes, and 5-part **Veo** shot prompts. |
-| **`sound-design`** | Audio-first pacing, 4-layer studio audio stack, **Gemini TTS** Arabic direction, sidechain ducking, and `-14 LUFS` targets. |
-| **`rtl-motion`** | Arabic/RTL guardrails (no broken letter splitting, `unicode-bidi: isolate`, font loading gates, `tabular-nums`, `libass`). |
-| **`openmontage`** | End-to-end [OpenMontage](https://github.com/OpenMontageInc/OpenMontage) pipeline + hybrid AI/code workflow. |
-| **`video-qa`** | Pre-delivery QA gate checking `ffprobe` streams, EBU R128 loudness, safe zones, and a visual 3×3 contact sheet. |
+**On one computer, in Claude Code:**
 
-## FFmpeg Production Scripts (`scripts/`)
+```text
+/plugin install creative-studio --marketplace samehfadl01-source/my-claude-setup
+```
 
-Installed to `~/.claude/scripts/` automatically by `install.sh`:
+Add the others with `/plugin install <name>@my-claude-setup`. For automatic updates, open `/plugin`, choose **Marketplaces**, then **my-claude-setup**, then **Enable auto-update**.
 
-- **`mix_audio.sh`** — Cleans dialogue (`80Hz` high-pass + compressor), applies automatic **sidechain ducking** to background music, and normalizes loudness to `-14 LUFS` (`--vo`, `--music`, `--out`, `--lufs`).
-- **`export_social.sh`** — Encodes delivery-ready H.264 MP4s (`yuv420p`, `48kHz` AAC, `+faststart`) with `youtube`, `reels` (`1080×1920`), `square` (`1080×1080`), and lightweight `preview` presets.
-- **`video_qa.sh`** — Prints stream metadata + EBU R128 loudness (`LUFS` / True Peak) and outputs a 3×3 visual QA contact sheet PNG.
-
-## Templates (`templates/`)
-
-Installed to `~/.claude/templates/`:
-
-- **`shot-sheet-template.md`** — Pre-production brief, hook plan, shot sheet table, and pre-delivery checklist.
-- **`hyperframes-rtl-starter/`** — Clean Arabic RTL starter (`index.html`, `styles.css`) featuring word-by-word kinetic reveal without breaking Arabic cursive ligatures, safe-zone overlay debug mode (`.debug-safe-zones`), and studio easing tokens.
-
-## Quick Start
-
-Run from inside your workspace directory (so `OpenMontage` is cloned next to `my-claude-setup`):
+**Everything at once**, with the studio's working rules and OpenMontage:
 
 ```bash
 git clone https://github.com/samehfadl01-source/my-claude-setup.git
 bash my-claude-setup/install.sh
 ```
 
-To install only the skills, scripts, templates, and `CLAUDE.md` without running `tools/*.sh`:
+Run it again to update. `--skills-only` leaves OpenMontage out. Anything it replaces is kept in `~/.claude/backups/my-claude-setup/`.
 
-```bash
-bash my-claude-setup/install.sh --skills-only
-```
+## Plugins
 
-## Keeping Private Brand & Client Rules Out of Git
+| Plugin | What it does | Source and licence |
+| :--- | :--- | :--- |
+| **`creative-studio`** | The eight studio skills below | This repository, MIT |
+| **`hyperframes`** | Write HTML, render video | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes), Apache 2.0 |
+| **`remotion`** | Make videos with React | [remotion-dev/claude-code-plugin](https://github.com/remotion-dev/claude-code-plugin), MIT |
+| **`motion-design`** | Timing, easing, choreography and Lottie | [LottieFiles/motion-design-skill](https://github.com/LottieFiles/motion-design-skill), MIT |
+| **`creative-director`** | Campaign ideas, scoring and award-winning cases, by Serge Shima | [smixs/creative-director-skill](https://github.com/smixs/creative-director-skill), CC BY 4.0 |
 
-- Store client-specific design systems inside that project's own `CLAUDE.md`, **or**
-- Create a gitignored `CLAUDE.local.md` inside `my-claude-setup/`; `install.sh` appends it to `~/.claude/CLAUDE.md` locally without publishing it.
+The last four are fetched from their makers' repositories, so they stay at the makers' latest version. If you already have one of them from another marketplace, keep only one copy.
 
-## License
+## Studio skills
 
-Released under the [MIT License](LICENSE).
+Claude picks these up by itself, or call one by name, for example `/video-qa`.
+
+| Skill | Use it for |
+| :--- | :--- |
+| **`art-direction`** | Hierarchy, color, contrast, depth, and safe zones that work in TikTok, Reels and Shorts, in English and Arabic apps |
+| **`motion-craft`** | Easing and spring values for Remotion and GSAP, hooks, pacing, staggers and transitions |
+| **`cinema-camera`** | Shots, camera moves, lenses and light, prompts for Gemini Omni, Veo and other video models, and a shot sheet |
+| **`sound-design`** | Voiceover scripts and Gemini TTS, word timestamps, and a mixer that ducks the music and masters to `-14 LUFS` |
+| **`rtl-motion`** | Arabic that stays joined, unclipped and in order, with a ready HyperFrames starter |
+| **`video-pipeline`** | A new project from a brief: scenes, style, prompts, Remotion components and FFmpeg scripts |
+| **`openmontage`** | A whole production with [OpenMontage](https://github.com/OpenMontageInc/OpenMontage), from brief to delivery |
+| **`video-qa`** | Checks before delivery, a contact sheet with safe-zone guides, and exports for each platform |
+
+## Scripts
+
+They work without Claude too, and need only FFmpeg. Each one explains itself with `--help`.
+
+| Script | What it does |
+| :--- | :--- |
+| [`mix_audio.sh`](skills/sound-design/scripts/mix_audio.sh) | Cleans and levels a voiceover, ducks the music under it, fades it out, and masters to an exact loudness |
+| [`video_qa.sh`](skills/video-qa/scripts/video_qa.sh) | `PASS` / `WARN` / `FAIL` for codec, size, loudness, true peak and more, plus a contact sheet |
+| [`export_social.sh`](skills/video-qa/scripts/export_social.sh) | H.264 delivery files: `youtube`, `reels`, `feed` (4:5), `square`, `preview` |
+
+## Private brand and client rules
+
+This repository is public. Keep client design systems, folder links and IDs in each project's own `CLAUDE.md`, or in a gitignored `CLAUDE.local.md` beside `install.sh`, which copies it to `~/.claude/rules/` on that computer only.
+
+## Licence
+
+[MIT](LICENSE) for this repository. The fonts in the Arabic starter are under the SIL Open Font License 1.1. The other plugins keep their own licences.
 
 ---
 
-## النسخة العربية — استوديو الإنتاج الإبداعي لـ Claude Code
+## النسخة العربية — استوديو الإنتاج الإبداعي
 
-إعدادات ومهارات وأدوات **Claude Code** مصممة كاستوديو متكامل لصناعة **فيديوهات الموشن جرافيك والإعلانات التجارية والفيديو السينمائي** بالكود والذكاء الاصطناعي (**Remotion** و**HyperFrames** و**OpenMontage** و**FFmpeg** و**faster-whisper**)، مع عناية خاصة باللغة العربية (**RTL**).
+استوديو فيديو متكامل لـ **Claude**: موشن جرافيك وإعلانات وفيديو سينمائي بالذكاء الاصطناعي، بـ **HyperFrames** و**Remotion** و**FFmpeg** و**OpenMontage**، مع عناية خاصة بالعربي. مستودع واحد وخمس إضافات، ونفس الأدوات على كل أجهزتك.
 
-- **المهارات (`skills/`):** قواعد الإخراج الفني والبصري (`art-direction`)، قواعد الحركة والـ Easing والإيقاع (`motion-craft`)، قواعد الكاميرا والعدسات وبرومبتات Veo (`cinema-camera`)، هندسة الصوت والمكساج وTTS (`sound-design`)، قواعد الموشن العربي (`rtl-motion`)، مسار العمل المتكامل (`openmontage`)، وبوابة فحص الجودة النهائية (`video-qa`).
-- **أدوات FFmpeg جاهزة (`scripts/`):** دمج ومعايرة الصوت وخفض الموسيقى وقت الكلام تلقائياً (`mix_audio.sh`)، التصدير للمنصات (`export_social.sh`)، وفحص الجودة واستخراج شبكة مشاهد للمراجعة (`video_qa.sh`).
-- **القوالب (`templates/`):** جدول الـ Shot Sheet قبل التنفيذ + قالب بداية عملي للموشن العربي في HyperFrames بمساحات أمان مضبوطة.
-- **الخصوصية:** أي روابط أو قواعد خاصة بعملاء حطها في `CLAUDE.local.md` (مُتجاهَل في git) وهيتثبت محلياً من غير ما يترفع على GitHub.
+### التثبيت
+
+**على حسابك في Claude (لكل الأجهزة):** من [claude.ai](https://claude.ai/customize/plugins) أو تطبيق الكمبيوتر افتح **Plugins ← Add ← Add marketplace**، واكتب `samehfadl01-source/my-claude-setup`، وشغّل **Sync automatically**، وبعدها ضيف الإضافات اللي محتاجها. هتلاقيها معاك على الويب والكمبيوتر والموبايل والجلسات السحابية.
+
+**على جهاز واحد من Claude Code:**
+
+```text
+/plugin install creative-studio --marketplace samehfadl01-source/my-claude-setup
+```
+
+**كل حاجة مرة واحدة** مع قواعد الشغل وOpenMontage:
+
+```bash
+git clone https://github.com/samehfadl01-source/my-claude-setup.git
+bash my-claude-setup/install.sh
+```
+
+شغّله تاني وقت ما تحب تحدّث. وأي ملف قديم بيستبدله بيتحفظ في `~/.claude/backups/my-claude-setup/`.
+
+### المحتوى
+
+- **`creative-studio`:** مهارات الاستوديو التمانية: الإخراج الفني، والحركة والإيقاع، والكاميرا وبرومبتات الفيديو، والصوت والتعليق الصوتي، والموشن العربي، وتجهيز المشاريع، وOpenMontage، وفحص الجودة قبل التسليم.
+- **`hyperframes`** و**`remotion`** و**`motion-design`** و**`creative-director`:** بتتسحب من مستودعات أصحابها الرسمية، فبتفضل على أحدث إصدار.
+- **أدوات FFmpeg:** مكساج الصوت، وفحص الجودة، والتصدير لكل منصة. بتشتغل من غير Claude كمان.
+
+### الخصوصية
+
+المستودع ده عام. أي هوية أو روابط خاصة بعميل مكانها ملف `CLAUDE.md` بتاع مشروعه، أو ملف `CLAUDE.local.md` جنب `install.sh`، وده متجاهَل في git ومبيترفعش.

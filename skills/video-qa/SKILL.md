@@ -1,31 +1,47 @@
 ---
 name: video-qa
-description: Mandatory pre-delivery quality assurance gate using ffprobe, loudness inspection, and visual contact-sheet frame review.
+description: Quality gate and delivery export for finished videos. Use after every render, before sending or publishing a video, to check codec, size, loudness, clipping, blank openings, safe zones and Arabic text, or to export for YouTube, Reels, TikTok, Shorts, 4:5, 1:1 or a light preview.
+allowed-tools: Bash("${CLAUDE_SKILL_DIR}/scripts/video_qa.sh" *) Bash("${CLAUDE_SKILL_DIR}/scripts/export_social.sh" *)
 ---
 
-# Pre-Delivery Video QA Gate
+# Pre-Delivery Video QA
 
-Never mark a video project complete or deliver a final render before running this QA pass:
+A video is not finished until it passes this.
 
-1. **Run Automated Technical & Visual Extraction**
-   Run the studio QA inspector on the rendered video:
-   ```bash
-   bash __STUDIO_SCRIPTS_DIR__/video_qa.sh path/to/render.mp4
-   ```
-   This prints stream metadata (`ffprobe`), EBU R128 loudness (`LUFS` & `True Peak`), and generates a visual **contact sheet** (`qa_contact_sheet.png`) of evenly sampled keyframes across the timeline.
+## 1. Run the checks
 
-2. **Technical Stream Verification**
-   - **Codec & Compatibility:** `H.264` (`libx264`), pixel format `yuv420p`, `movflags +faststart` for instant web/mobile playback.
-   - **Resolution & Aspect Parity:** Exact match to brief (`1920x1080`, `3840x2160`, `1080x1920`, or `1080x1080`).
-   - **Audio Health:** `48kHz` stereo AAC (`>= 192 kbps`), integrated loudness between `-13.0` and `-17.0 LUFS`, True Peak `<= -1.0 dBTP` (zero digital clipping).
+```bash
+"${CLAUDE_SKILL_DIR}/scripts/video_qa.sh" render.mp4
+```
 
-3. **Visual Frame Audit (Inspect `qa_contact_sheet.png` + Dense Text Frames)**
-   - **Safe Zones:** Confirm no headline, subtitle, or logo collides with `9:16` platform overlays (top `150px`, bottom `320px`, right `120px`) or `16:9` edges.
-   - **Arabic / RTL Integrity:** Confirm all Arabic glyphs are properly connected (no broken isolated letters), punctuation sits correctly, and embedded English/numbers stay readable.
-   - **Legibility & Contrast:** Verify crisp text contrast over footage/backgrounds and zero colliding/overlapping layers.
-   - **Timeline Cleanliness:** Confirm motion starts immediately (no blank/black dead intro) and ends cleanly without abrupt audio cutoffs.
+It prints `PASS`, `WARN` or `FAIL` for codec, size, frame rate, faststart, decoding, blank opening, loudness (`-17` to `-13 LUFS`), true peak (`-1 dBTP` or lower), length of picture and sound, and a clean ending. It exits with an error when something fails. For TV add the channel's loudness, for example `--lufs -23`.
 
-4. **Final Social / Delivery Export**
-   If encoding or compressing for delivery, use `__STUDIO_SCRIPTS_DIR__/export_social.sh` (`youtube`, `reels`, or `preview` preset) and verify the exported file size and playability.
+Fix every `FAIL` and run it again. Explain or fix every `WARN`.
 
-User request: $ARGUMENTS
+## 2. Look at the frames
+
+Open the contact sheet it saves (`<video>_qa_sheet.png`, nine frames from the first to the last):
+
+- **Safe zones:** text, logos and faces inside the yellow box. On 9:16, anything in the lower half inside the orange box, which is clear of the button rail in both English and Arabic apps.
+- **First tile:** already shows the hook. **Last tile:** holds the end card.
+- **Contrast:** text reads over every background, and no layers collide.
+
+Then open a full-size frame for each text style, because the sheet is too small to judge letters:
+
+```bash
+ffmpeg -ss 2.5 -i render.mp4 -frames:v 1 frame.png
+```
+
+- **Arabic:** letters joined, dots and tashkeel not cut, English and numbers in the right order.
+
+## 3. Export
+
+```bash
+"${CLAUDE_SKILL_DIR}/scripts/export_social.sh" --in render.mp4 --out delivery.mp4 --preset reels
+```
+
+- Presets: `youtube` (source size), `reels` (9:16), `feed` (4:5), `square` (1:1), `preview` (light review copy).
+- `--fit crop` fills the frame instead of adding bars. For an important piece, recompose the layout for the new ratio rather than cropping.
+- `--lufs -14` corrects the loudness during export.
+
+Run the checks on the exported file too: that is the file people see.
