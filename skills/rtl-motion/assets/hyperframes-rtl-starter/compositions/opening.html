@@ -169,6 +169,7 @@
     const DRIFT = "power1.inOut"; // cubic-bezier(0.45, 0, 0.55, 1)
     const SECONDS = 6;
     const FPS = 30;
+    const LAST = SECONDS - 1 / FPS; // when the last frame is drawn, so the bar ends full
 
     const tl = gsap.timeline({ paused: true });
 
@@ -194,11 +195,11 @@
     );
 
     // RTL: the bar grows from the right, because its transform-origin is 100% 50%.
-    tl.fromTo("#opening-fill", { scaleX: 0 }, { scaleX: 1, duration: SECONDS, ease: "none" }, 0);
+    tl.fromTo("#opening-fill", { scaleX: 0 }, { scaleX: 1, duration: LAST, ease: "none" }, 0);
     tl.fromTo(
       "#opening-frame",
       { textContent: 1 },
-      { textContent: SECONDS * FPS, duration: SECONDS, ease: "none", snap: { textContent: 1 } },
+      { textContent: SECONDS * FPS, duration: LAST, ease: "none", snap: { textContent: 1 } },
       0,
     );
     tl.fromTo("#opening-glow", { x: 120, y: -60 }, { x: -120, y: 60, duration: SECONDS, ease: DRIFT }, 0);

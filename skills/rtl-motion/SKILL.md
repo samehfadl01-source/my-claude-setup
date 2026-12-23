@@ -1,6 +1,6 @@
 ---
 name: rtl-motion
-description: Arabic and RTL motion graphics in HyperFrames, Remotion and FFmpeg. Use for any scene, caption, title, counter or subtitle with Arabic text or mixed Arabic and English, or when Arabic letters come out disconnected, reversed, clipped or in the wrong font.
+description: Arabic and RTL motion graphics in HyperFrames, Remotion and FFmpeg. Use before writing or fixing any scene, title, caption, counter or subtitle with Arabic text or mixed Arabic and English, and when Arabic letters come out disconnected, reversed, clipped or in the wrong font.
 ---
 
 # Arabic & RTL Motion Graphics

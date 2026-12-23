@@ -1,6 +1,6 @@
 ---
 name: cinema-camera
-description: Cinematography and AI video prompts. Use when planning shots, a storyboard or a shot sheet, choosing shot scale, lens, lighting or camera movement, or writing a prompt for Gemini Omni, Veo, Google Flow, Kling, Runway or any other AI video model.
+description: AI video prompts and shot direction. Use before writing any prompt for an AI video model or app (Google Flow, Gemini Omni, Veo, Kling, Runway, Higgsfield), even for one short clip, and when planning shots, a storyboard or a shot sheet, or choosing shot scale, lens, light or camera movement.
 ---
 
 # Cinematography & AI Shot Direction

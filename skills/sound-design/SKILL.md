@@ -1,7 +1,6 @@
 ---
 name: sound-design
-description: Voiceover, music, SFX and the final audio mix for ads and motion graphics. Use when writing a voiceover script, directing Gemini TTS in Arabic or English, getting word timestamps for captions, ducking music under speech, or bringing audio to -14 LUFS.
-allowed-tools: Bash("${CLAUDE_SKILL_DIR}/scripts/mix_audio.sh" *)
+description: Voiceover, music, SFX and the final audio mix for ads and motion graphics. Use before writing any voiceover script or Gemini TTS text in Arabic or English, and when getting word timestamps for captions, ducking music under speech, or bringing audio to -14 LUFS.
 ---
 
 # Sound Design, Voiceover & Mixing
@@ -22,10 +21,16 @@ allowed-tools: Bash("${CLAUDE_SKILL_DIR}/scripts/mix_audio.sh" *)
 
 - Pace: **130–145 words/min** in Arabic, **140–160** in English, with `0.3–0.6s` of air between beats.
 - Arabic: write the dialect as it is spoken, add tashkeel to ambiguous words, and spell tricky numbers out.
-- Gemini 3.8 TTS (`gemini-3.8-flash-tts`; Egyptian and Standard Arabic) reads the text **word for word**, so a direction such as `[warm, confident]` is spoken aloud. Give every scene in two parts:
-  - **Style** (its own field, a few words, often empty): `warm and confident`.
-  - **Text**: only the spoken words. Pauses come from punctuation, `...`, `<short pause>` or `<long pause>`; sounds from `<breath>`, `<sigh>`, `<laugh>`.
-- Pick or design one voice and keep it for the whole film. Long "director's notes" make it drift.
+- **Gemini 3.8 TTS** (`gemini-3.8-flash-tts`; Egyptian and Standard Arabic) speaks every word in the text box. An instruction such as "Read this in a warm voice", "Transcript:" or `[confident]` would be heard in the ad. So write each scene as two separate boxes, never as one prompt:
+
+  ```text
+  Scene 1 (0–4s)
+  Style: warm, unhurried
+  Text: الصبح بدري <short pause> والدماغ لسه نايمة.
+  ```
+
+  - **Style** goes in its own field: a few words, or nothing. No dialect, age or director's notes; those belong to the voice you pick or design. Keep one voice for the whole film.
+  - **Text** holds only what is spoken. Pauses: punctuation, `<short pause>`, `<long pause>`. Sounds: `<breath>`, `<sigh>`, `<laugh>`.
 - It returns 24 kHz mono WAV. That is fine: the mixer below converts to 48 kHz stereo.
 
 ## 4. Word timestamps

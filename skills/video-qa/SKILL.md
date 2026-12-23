@@ -1,7 +1,6 @@
 ---
 name: video-qa
 description: Quality gate and delivery export for finished videos. Use after every render, before sending or publishing a video, to check codec, size, loudness, clipping, blank openings, safe zones and Arabic text, or to export for YouTube, Reels, TikTok, Shorts, 4:5, 1:1 or a light preview.
-allowed-tools: Bash("${CLAUDE_SKILL_DIR}/scripts/video_qa.sh" *) Bash("${CLAUDE_SKILL_DIR}/scripts/export_social.sh" *)
 ---
 
 # Pre-Delivery Video QA

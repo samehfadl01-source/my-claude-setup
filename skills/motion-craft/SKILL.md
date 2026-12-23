@@ -1,6 +1,6 @@
 ---
 name: motion-craft
-description: Motion principles for Remotion, HyperFrames and GSAP. Use when animating text, UI or scenes, choosing an easing curve or spring settings, timing beats and staggers, planning the hook of an ad or reel, or picking a transition between shots.
+description: Motion timing and easing for Remotion, HyperFrames and GSAP. Use before animating text, UI or scenes, and when choosing an easing curve or spring values, timing beats and staggers, planning the hook of an ad or reel, or picking a transition between shots.
 ---
 
 # Motion Craft & Pacing
@@ -36,4 +36,5 @@ description: Motion principles for Remotion, HyperFrames and GSAP. Use when anim
 - Every transition has a cause on screen: a match cut on shape or color, a push along the subject's motion, a zoom through an object, a wipe on an SFX hit. No random dissolves.
 - Animate `transform`, `opacity` and `clip-path`. Animating `width`, `height`, `top`, `left` or `margin` makes text jitter between pixels.
 - Every frame must be a function of time, because the renderer seeks. Use `useCurrentFrame()` in Remotion and a paused timeline in HyperFrames, never CSS transitions, `setTimeout` or `requestAnimationFrame`.
+- The last frame is drawn one frame before the end, so finish counters and progress bars at `duration - 1/fps`.
 - `60fps` for UI demos and fast kinetic ads, `30fps` for explainers and social, `24fps` for cinematic AI edits.

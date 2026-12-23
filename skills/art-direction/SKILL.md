@@ -1,6 +1,6 @@
 ---
 name: art-direction
-description: Art direction for motion graphics, ads and cinematic video. Use when designing or reviewing a frame, storyboard, thumbnail or coded scene, or choosing hierarchy, palette, type scale, contrast, lighting depth, or where text goes inside the TikTok, Reels, Shorts and 16:9 safe zones.
+description: Safe zones, layout and look for video frames. Use before placing text, a logo or a face in a 9:16, 4:5, 1:1 or 16:9 frame (exact TikTok, Reels and Shorts limits in pixels, for English and Arabic apps), and when designing or reviewing a frame, storyboard or thumbnail - hierarchy, palette, type scale, contrast, depth.
 ---
 
 # Art & Visual Direction
