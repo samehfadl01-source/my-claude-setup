@@ -5,7 +5,7 @@
     "name": "samehfadl01-source",
     "url": "https://github.com/samehfadl01-source"
   },
-  "description": "One place for a video studio's Claude plugins: the studio's own skills, plus the makers' official HyperFrames, Remotion, motion-design and creative-director skills, always at their latest version.",
+  "description": "One place for a video studio's Claude plugins: the studio's own skills, plus the makers' official HyperFrames, Remotion, motion-design and creative-director skills at their latest version.",
   "plugins": [
     {
       "name": "creative-studio",

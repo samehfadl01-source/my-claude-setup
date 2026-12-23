@@ -33,7 +33,7 @@ Run it again to update. `--skills-only` leaves OpenMontage out. Anything it repl
 | **`motion-design`** | Timing, easing, choreography and Lottie | [LottieFiles/motion-design-skill](https://github.com/LottieFiles/motion-design-skill), MIT |
 | **`creative-director`** | Campaign ideas, scoring and award-winning cases, by Serge Shima | [smixs/creative-director-skill](https://github.com/smixs/creative-director-skill), CC BY 4.0 |
 
-The last four are fetched from their makers' repositories, so they stay at the makers' latest version. If you already have one of them from another marketplace, keep only one copy.
+The last four come straight from their makers' repositories, and each sync or update brings their newest version. If you already have one of them from another marketplace, keep only one copy.
 
 ## Studio skills
 
@@ -96,7 +96,7 @@ bash my-claude-setup/install.sh
 ### المحتوى
 
 - **`creative-studio`:** مهارات الاستوديو التمانية: الإخراج الفني، والحركة والإيقاع، والكاميرا وبرومبتات الفيديو، والصوت والتعليق الصوتي، والموشن العربي، وتجهيز المشاريع، وOpenMontage، وفحص الجودة قبل التسليم.
-- **`hyperframes`** و**`remotion`** و**`motion-design`** و**`creative-director`:** بتتسحب من مستودعات أصحابها الرسمية، فبتفضل على أحدث إصدار.
+- **`hyperframes`** و**`remotion`** و**`motion-design`** و**`creative-director`:** بتتسحب من مستودعات أصحابها الرسمية، وكل مزامنة أو تحديث بيجيب أحدث إصدار.
 - **أدوات FFmpeg:** مكساج الصوت، وفحص الجودة، والتصدير لكل منصة. بتشتغل من غير Claude كمان.
 
 ### الخصوصية
