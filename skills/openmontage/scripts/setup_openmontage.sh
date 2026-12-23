@@ -18,7 +18,9 @@ find_openmontage() {
     [ "$dir" != / ] || break
     dir="$(dirname "$dir")"
   done
-  if is_openmontage "$HOME/OpenMontage"; then echo "$HOME/OpenMontage"; fi
+  for dir in "$PWD"/*/OpenMontage "$HOME/OpenMontage"; do
+    if is_openmontage "$dir"; then echo "$dir"; return; fi
+  done
 }
 
 case "${1:-}" in
