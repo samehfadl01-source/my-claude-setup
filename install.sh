@@ -63,7 +63,7 @@ else
       "$CLAUDE" plugin marketplace add "$REPO" || warn "the plugin list was not added"
   fi
   installed="$("$CLAUDE" plugin list 2>/dev/null)"
-  for plugin in creative-studio hyperframes remotion motion-design creative-director; do
+  for plugin in creative-studio hyperframes remotion motion-design creative-director video-scripting; do
     other="$(echo "$installed" | grep -o " $plugin@[^ ]*" | grep -v -E "@($NAME|synced|inline)\$")"
     if [ -n "$other" ]; then
       echo "  kept$other, which is already installed"

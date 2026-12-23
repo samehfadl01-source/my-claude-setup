@@ -5,7 +5,7 @@
     "name": "samehfadl01-source",
     "url": "https://github.com/samehfadl01-source"
   },
-  "description": "One place for a video studio's Claude plugins: the studio's own skills, plus the makers' official HyperFrames, Remotion, motion-design and creative-director skills at their latest version.",
+  "description": "One place for a video studio's Claude plugins: the studio's own skills, plus the makers' official HyperFrames, Remotion, motion-design, creative-director and scripting skills at their latest version.",
   "plugins": [
     {
       "name": "creative-studio",
@@ -71,6 +71,23 @@
       "license": "CC-BY-4.0",
       "category": "marketing",
       "tags": ["advertising", "ideas"]
+    },
+    {
+      "name": "video-scripting",
+      "displayName": "Video Scripting",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/social-media-skills/skills.git",
+        "path": "skills"
+      },
+      "description": "Four skills picked from Frank Heijdenrijk's Social Media Skills: hooks, short-form scripts, storyboards and Nano Banana image prompts.",
+      "author": { "name": "Frank Heijdenrijk", "url": "https://github.com/social-media-skills" },
+      "homepage": "https://github.com/social-media-skills/skills",
+      "license": "MIT",
+      "category": "marketing",
+      "tags": ["video", "scripts", "prompts"],
+      "strict": false,
+      "skills": ["./hook-writer", "./short-form-video-script", "./scripting-and-storyboarding", "./nano-banana"]
     }
   ]
 }
