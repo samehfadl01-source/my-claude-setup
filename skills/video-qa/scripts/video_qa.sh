@@ -107,7 +107,7 @@ else
 
   read -r I TP < <(ffmpeg -hide_banner -nostats -nostdin -i "$VIDEO" -map 0:a:0 -af ebur128=peak=true -f null - 2>&1 |
     awk '/Summary:/ { s = 1 } s && $1 == "I:" { i = $2 } s && $1 == "Peak:" { p = $2 } END { print i, (p ~ /^-?[0-9.]+$/ ? p : -99) }')
-  if [ -n "$LUFS" ]; then LOW="$(calc "$LUFS - 1")" HIGH="$(calc "$LUFS + 1")"; else LOW=-17 HIGH=-13; fi
+  if [ -n "$LUFS" ]; then LOW="$(awk "BEGIN { print $LUFS - 1 }")" HIGH="$(awk "BEGIN { print $LUFS + 1 }")"; else LOW=-17 HIGH=-13; fi
   if is "$I < -60"; then fail "the audio track is silent"
   elif is "$I >= $LOW && $I <= $HIGH"; then pass "loudness $I LUFS"
   else fail "loudness $I LUFS, expected $LOW to $HIGH: export with --lufs ${LUFS:--14}"; fi
