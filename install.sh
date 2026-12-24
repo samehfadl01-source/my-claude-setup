@@ -2,7 +2,8 @@
 # Sets the studio up on a computer or in a cloud session:
 #   1. the plugins listed in .claude-plugin/marketplace.json
 #   2. the studio's rules (CLAUDE.global.md), as ~/.claude/rules/creative-studio.md
-#   3. OpenMontage, beside this folder (--skills-only leaves it out)
+#   3. room in ~/.claude/settings.json for every skill's full description
+#   4. OpenMontage, beside this folder (--skills-only leaves it out)
 # Run it again to update. Old copies move to ~/.claude/backups/my-claude-setup/.
 # A step that fails prints a warning, and the rest still runs.
 set -uo pipefail
@@ -93,6 +94,25 @@ cp "$REPO/CLAUDE.global.md" "$CONFIG/rules/creative-studio.md" && echo "  $CONFI
 if [ -f "$REPO/CLAUDE.local.md" ]; then
   cp "$REPO/CLAUDE.local.md" "$CONFIG/rules/creative-studio.local.md" && echo "  $CONFIG/rules/creative-studio.local.md"
 fi
+
+echo "==> Settings"
+# Claude picks a skill by its description. When many are installed, Claude Code shortens most of the descriptions
+# to fit 1% of the context. 3% holds all of them. A value that is already there stays.
+python3 -I - "$CONFIG/settings.json" <<'PY' || warn "skillListingBudgetFraction was not set"
+import json, os, sys
+
+path, key = sys.argv[1], "skillListingBudgetFraction"
+settings = {}
+if os.path.exists(path):
+    with open(path, encoding="utf-8") as file:
+        settings = json.load(file)
+if key not in settings:
+    settings[key] = 0.03
+    text = json.dumps(settings, indent=2, ensure_ascii=False) + "\n"
+    with open(path, "w", encoding="utf-8") as file:
+        file.write(text)
+print(f"  {key}: {settings[key]}")
+PY
 
 if [ "$SKIP_TOOLS" != 1 ]; then
   echo "==> OpenMontage"

@@ -41,6 +41,8 @@ The last five come straight from their makers' repositories, and each sync or up
 
 Claude picks these up by itself, or call one by name, for example `/video-qa`.
 
+Claude Code shortens the descriptions it picks from when many skills are installed. `install.sh` makes room for all of them. Without it, add `"skillListingBudgetFraction": 0.03` to `~/.claude/settings.json`.
+
 | Skill | Use it for |
 | :--- | :--- |
 | **`art-direction`** | Hierarchy, color, contrast, depth, and safe zones that work in TikTok, Reels and Shorts, in English and Arabic apps |
@@ -102,6 +104,7 @@ bash my-claude-setup/install.sh
 - **`logo-design`:** تصميم اللوجو من البريف لدليل الهوية، مع مكتبة فيها أكتر من 1400 علامة مصنفة.
 - **`hyperframes`:** نسخة طبق الأصل من آخر إصدار رسمي من HeyGen، بتتحدث لوحدها كل يوم اتنين، لأن الربط المباشر بمستودعهم بيوصل لحساب Claude من غير مهارات.
 - **`remotion`** و**`motion-design`** و**`creative-director`** و**`video-scripting`** و**`logo-design`:** بتتسحب من مستودعات أصحابها الرسمية، وكل مزامنة أو تحديث بيجيب أحدث إصدار.
+- **أوصاف المهارات:** Claude Code بيقصّر الأوصاف اللي بيختار منها لما المهارات تكتر. `install.sh` بيوسّع لها مكان، ولو مش هتشغّله ضيف `"skillListingBudgetFraction": 0.03` في `~/.claude/settings.json`.
 - **أدوات FFmpeg:** مكساج الصوت، وفحص الجودة، والتصدير لكل منصة. بتشتغل من غير Claude كمان.
 
 ### الخصوصية
