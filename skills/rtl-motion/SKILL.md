@@ -42,7 +42,14 @@ const { fontFamily } = loadFont("normal", { weights: ["400", "800"], subsets: ["
 ## 5. Captions
 
 - Best: captions as an HTML or React overlay. The browser shapes Arabic correctly and the text can animate.
-- With FFmpeg, use an `.ass` file that names an Arabic font, rather than plain `.srt`. This needs FFmpeg with libass: check with `ffmpeg -hide_banner -filters | grep subtitles`. Homebrew's standard `ffmpeg` has none, so on a Mac use the overlay, or `ffmpeg-full` (Intel Macs compile it from source, which is slow).
+- With FFmpeg, use an `.ass` file that names an Arabic font, rather than plain `.srt`. This needs FFmpeg with libass: check with `ffmpeg -hide_banner -filters | grep subtitles`. Homebrew's standard `ffmpeg` has none, so on a Mac use the overlay, or a full build if there is one: `~/.local/bin/ffmpeg-full` or `$(brew --prefix)/opt/ffmpeg-full/bin/ffmpeg`. To get one, `brew install ffmpeg-full` on Apple Silicon. On an Intel Mac, Homebrew would compile it for a long time, so save the ready-made build from https://evermeet.cx/ffmpeg/ (linked from ffmpeg.org) as `~/.local/bin/ffmpeg-full`.
+- FFmpeg lays every caption line out from left to right, so an Arabic line with an English word in it comes out in the wrong order. Before burning, put the marks U+202B and U+202C around every Arabic line:
+
+```bash
+perl -CSD -i -pe 's/^(?=.*\p{Arabic})(?!\x{202B})(.*?)(\r?)$/\x{202B}$1\x{202C}$2/' captions.srt
+```
+
+  In an `.ass` file, put them around the text of each line, `\N` included: every `\N` starts a new line.
 
 ## 6. Look before delivering
 
