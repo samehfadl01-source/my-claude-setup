@@ -16,18 +16,13 @@
     {
       "name": "hyperframes",
       "displayName": "HyperFrames",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/heygen-com/hyperframes.git",
-        "path": "skills"
-      },
+      "source": "./plugins/hyperframes",
       "description": "HeyGen's official HyperFrames skills: write HTML, render video.",
       "author": { "name": "HeyGen", "url": "https://hyperframes.heygen.com" },
       "homepage": "https://github.com/heygen-com/hyperframes",
       "license": "Apache-2.0",
       "category": "design",
-      "tags": ["video", "motion-graphics", "html"],
-      "skills": ["./"]
+      "tags": ["video", "motion-graphics", "html"]
     },
     {
       "name": "remotion",

@@ -1,0 +1,28 @@
+name: Update HyperFrames
+
+# Refreshes plugins/hyperframes from HeyGen's newest release. scripts/update_hyperframes.sh says why it is a copy.
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash scripts/update_hyperframes.sh
+      - name: Commit the new release, if there is one
+        run: |
+          # -f: HeyGen's own .gitignore files must not leave anything out of the copy
+          git add -A -f plugins/hyperframes
+          if git diff --cached --quiet; then echo "Already the newest release"; exit 0; fi
+          version="$(jq -r .version plugins/hyperframes/.claude-plugin/plugin.json)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Update HyperFrames to $version"
+          git push

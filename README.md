@@ -35,7 +35,7 @@ Run it again to update. `--skills-only` leaves OpenMontage out. Anything it repl
 | **`video-scripting`** | Hooks, short-form scripts, storyboards and Nano Banana prompts: four skills picked from Frank Heijdenrijk's 106 | [social-media-skills/skills](https://github.com/social-media-skills/skills), MIT |
 | **`logo-design`** | Logos from brief to brand guidelines, with a library of 1,400+ classified marks, by kaankiziltug | [kaankiziltug/logo-design-skill](https://github.com/kaankiziltug/logo-design-skill), MIT |
 
-The last six come straight from their makers' repositories, and each sync or update brings their newest version. If you already have one of them from another marketplace, keep only one copy.
+The last five come straight from their makers' repositories, and each sync or update brings their newest version. `hyperframes` is an unchanged copy of HeyGen's newest release, refreshed every Monday, because a link to HeyGen's repository reaches Claude accounts without its skills. If you already have one of these from another marketplace, keep only one copy.
 
 ## Studio skills
 
@@ -100,7 +100,8 @@ bash my-claude-setup/install.sh
 - **`creative-studio`:** مهارات الاستوديو التمانية: الإخراج الفني، والحركة والإيقاع، والكاميرا وبرومبتات الفيديو، والصوت والتعليق الصوتي، والموشن العربي، وتجهيز المشاريع، وOpenMontage، وفحص الجودة قبل التسليم.
 - **`video-scripting`:** أربع مهارات مختارة من Social Media Skills: الـ hooks، وسكريبت الفيديو القصير، والـ storyboard، وبرومبتات صور Nano Banana.
 - **`logo-design`:** تصميم اللوجو من البريف لدليل الهوية، مع مكتبة فيها أكتر من 1400 علامة مصنفة.
-- **`hyperframes`** و**`remotion`** و**`motion-design`** و**`creative-director`** و**`video-scripting`** و**`logo-design`:** بتتسحب من مستودعات أصحابها الرسمية، وكل مزامنة أو تحديث بيجيب أحدث إصدار.
+- **`hyperframes`:** نسخة طبق الأصل من آخر إصدار رسمي من HeyGen، بتتحدث لوحدها كل يوم اتنين، لأن الربط المباشر بمستودعهم بيوصل لحساب Claude من غير مهارات.
+- **`remotion`** و**`motion-design`** و**`creative-director`** و**`video-scripting`** و**`logo-design`:** بتتسحب من مستودعات أصحابها الرسمية، وكل مزامنة أو تحديث بيجيب أحدث إصدار.
 - **أدوات FFmpeg:** مكساج الصوت، وفحص الجودة، والتصدير لكل منصة. بتشتغل من غير Claude كمان.
 
 ### الخصوصية
