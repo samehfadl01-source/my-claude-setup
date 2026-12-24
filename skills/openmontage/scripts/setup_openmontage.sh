@@ -41,6 +41,10 @@ fi
 
 cd "$DIR"
 
+# On an Intel Mac pip has to compile the newest version of a package or two. Without Rust that fails, so there it
+# takes the newest ready-made version instead.
+command -v cargo >/dev/null || export PIP_PREFER_BINARY=1
+
 # faster-whisper (word timing) does not install on the newest Python versions. When that is all this machine
 # has, lend uv to OpenMontage's own setup: it then gives OpenMontage a Python 3.12, kept inside its folder.
 if [ ! -x .venv/bin/python ] && ! command -v uv >/dev/null && ! command -v python3.10 >/dev/null &&
@@ -59,7 +63,8 @@ fi
 
 if [ -x .venv/bin/python ]; then
   # All at once is quicker. If one of them fails, the others still get installed.
-  extras="faster-whisper scenedetect yt-dlp youtube-transcript-api"
+  # av 19 breaks faster-whisper 1.2.1, the newest release so far, so it stays below that.
+  extras="faster-whisper av<19 scenedetect yt-dlp youtube-transcript-api"
   # shellcheck disable=SC2086
   .venv/bin/python -m pip install -q --upgrade $extras || for tool in $extras; do
     .venv/bin/python -m pip install -q --upgrade "$tool" || echo "  [warn] $tool did not install" >&2

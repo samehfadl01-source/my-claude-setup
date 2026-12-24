@@ -38,7 +38,7 @@ description: Voiceover, music, SFX and the final audio mix for ads and motion gr
 Give Whisper the script. Without it, Egyptian Arabic comes back misspelled; with it, the words match the script and only the timing is measured. It reads about 220 tokens of the script, so run long films scene by scene.
 
 ```python
-from faster_whisper import WhisperModel  # pip install faster-whisper
+from faster_whisper import WhisperModel  # pip install faster-whisper "av<19"
 
 script = open("scene01.txt", encoding="utf-8").read()
 model = WhisperModel("large-v3-turbo", device="auto", compute_type="auto")
