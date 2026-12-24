@@ -12,7 +12,7 @@ Output in order, one step at a time, diffs only on later edits. Never read media
 ## 1. Scene breakdown -> `scenes.json`
 `[{id, start, dur, beat, shot, camera, vo, text, assets[], transition}]`
 - Fixed fps (24 cinematic / 30 social); durations in frames.
-- One idea per scene; hook within first 2s; 3-5s per AI clip.
+- One idea per scene; hook within the first 2.5s; 3-5s per AI clip.
 
 ## 2. Visual prompts -> `style.md` + `prompts/sXX.md`
 - `style.md`: palette, grade, lens, character/product lock. Prepend to every prompt.
