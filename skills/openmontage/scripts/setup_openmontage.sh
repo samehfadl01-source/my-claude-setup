@@ -40,10 +40,42 @@ else
 fi
 
 cd "$DIR"
-make setup
-if [ -x .venv/bin/python ]; then
-  .venv/bin/python -m pip install -q --upgrade faster-whisper scenedetect yt-dlp youtube-transcript-api ||
-    echo "  [warn] some optional Python tools did not install" >&2
+
+# faster-whisper (word timing) does not install on the newest Python versions. When that is all this machine
+# has, lend uv to OpenMontage's own setup: it then gives OpenMontage a Python 3.12, kept inside its folder.
+if [ ! -x .venv/bin/python ] && ! command -v uv >/dev/null && ! command -v python3.10 >/dev/null &&
+  python3 -c 'import sys; sys.exit(sys.version_info < (3, 14))'; then
+  echo "==> $(python3 --version) is too new for faster-whisper, so OpenMontage gets its own Python 3.12"
+  LENT="$(mktemp -d)"
+  trap 'rm -rf "$LENT"' EXIT
+  python3 -m venv "$LENT/venv"
+  "$LENT/venv/bin/python" -m pip install -q uv
+  mkdir "$LENT/bin"
+  ln -s "$LENT/venv/bin/uv" "$LENT/bin/uv"
+  PATH="$LENT/bin:$PATH" UV_PYTHON_INSTALL_DIR="$PWD/.runtime/python" make setup PYTHON_VERSION=3.12
+else
+  make setup
 fi
+
+if [ -x .venv/bin/python ]; then
+  # All at once is quicker. If one of them fails, the others still get installed.
+  extras="faster-whisper scenedetect yt-dlp youtube-transcript-api"
+  # shellcheck disable=SC2086
+  .venv/bin/python -m pip install -q --upgrade $extras || for tool in $extras; do
+    .venv/bin/python -m pip install -q --upgrade "$tool" || echo "  [warn] $tool did not install" >&2
+  done
+fi
+
+# Homebrew's ffmpeg cannot write captions on a video. When ffmpeg-full is here too, OpenMontage's tools use it.
+full=""
+for bin in "$(command -v ffmpeg-full || true)" "$HOME/.local/bin/ffmpeg-full" /{opt/homebrew,usr/local}/opt/ffmpeg-full/bin/ffmpeg; do
+  if [ -z "$full" ] && [ -x "$bin" ]; then full="$bin"; fi
+done
+if [ -x .venv/bin/python ] && [ -n "$full" ]; then
+  ln -sf "$full" .venv/bin/ffmpeg
+  echo 'import os, sys; os.environ["PATH"] = os.path.dirname(sys.executable) + os.pathsep + os.environ.get("PATH", "")' \
+    >"$(.venv/bin/python -c 'import site; print(site.getsitepackages()[0])')/openmontage_ffmpeg.pth"
+fi
+
 # npm rewrites this file; put it back so the next update is not blocked.
 git checkout -- remotion-composer/package-lock.json 2>/dev/null || true
