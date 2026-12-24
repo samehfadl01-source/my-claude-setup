@@ -3,7 +3,7 @@ name: Update HyperFrames
 # Refreshes plugins/hyperframes from HeyGen's newest release. scripts/update_hyperframes.sh says why it is a copy.
 on:
   schedule:
-    - cron: "23 4 * * 1"
+    - cron: "23 4 * * *"
   workflow_dispatch:
 
 permissions:
