@@ -1,6 +1,6 @@
 # my-claude-setup — Creative Video Production Studio
 
-A video studio for **Claude**: motion graphics, commercial ads and cinematic AI video with **HyperFrames**, **Remotion**, **FFmpeg** and **OpenMontage**, and first-class **Arabic / RTL** craft. One repository, six plugins, the same tools on every device.
+A video studio for **Claude**: motion graphics, commercial ads and cinematic AI video with **HyperFrames**, **Remotion**, **FFmpeg** and **OpenMontage**, and first-class **Arabic / RTL** craft. One repository, seven plugins, the same tools on every device.
 
 ## Install
 
@@ -33,8 +33,9 @@ Run it again to update. `--skills-only` leaves OpenMontage out. Anything it repl
 | **`motion-design`** | Timing, easing, choreography and Lottie | [LottieFiles/motion-design-skill](https://github.com/LottieFiles/motion-design-skill), MIT |
 | **`creative-director`** | Campaign ideas, scoring and award-winning cases, by Serge Shima | [smixs/creative-director-skill](https://github.com/smixs/creative-director-skill), CC BY 4.0 |
 | **`video-scripting`** | Hooks, short-form scripts, storyboards and Nano Banana prompts: four skills picked from Frank Heijdenrijk's 106 | [social-media-skills/skills](https://github.com/social-media-skills/skills), MIT |
+| **`logo-design`** | Logos from brief to brand guidelines, with a library of 1,400+ classified marks, by kaankiziltug | [kaankiziltug/logo-design-skill](https://github.com/kaankiziltug/logo-design-skill), MIT |
 
-The last five come straight from their makers' repositories, and each sync or update brings their newest version. If you already have one of them from another marketplace, keep only one copy.
+The last six come straight from their makers' repositories, and each sync or update brings their newest version. If you already have one of them from another marketplace, keep only one copy.
 
 ## Studio skills
 
@@ -73,7 +74,7 @@ This repository is public. Keep client design systems, folder links and IDs in e
 
 ## النسخة العربية — استوديو الإنتاج الإبداعي
 
-استوديو فيديو متكامل لـ **Claude**: موشن جرافيك وإعلانات وفيديو سينمائي بالذكاء الاصطناعي، بـ **HyperFrames** و**Remotion** و**FFmpeg** و**OpenMontage**، مع عناية خاصة بالعربي. مستودع واحد وست إضافات، ونفس الأدوات على كل أجهزتك.
+استوديو فيديو متكامل لـ **Claude**: موشن جرافيك وإعلانات وفيديو سينمائي بالذكاء الاصطناعي، بـ **HyperFrames** و**Remotion** و**FFmpeg** و**OpenMontage**، مع عناية خاصة بالعربي. مستودع واحد وسبع إضافات، ونفس الأدوات على كل أجهزتك.
 
 ### التثبيت
 
@@ -98,7 +99,8 @@ bash my-claude-setup/install.sh
 
 - **`creative-studio`:** مهارات الاستوديو التمانية: الإخراج الفني، والحركة والإيقاع، والكاميرا وبرومبتات الفيديو، والصوت والتعليق الصوتي، والموشن العربي، وتجهيز المشاريع، وOpenMontage، وفحص الجودة قبل التسليم.
 - **`video-scripting`:** أربع مهارات مختارة من Social Media Skills: الـ hooks، وسكريبت الفيديو القصير، والـ storyboard، وبرومبتات صور Nano Banana.
-- **`hyperframes`** و**`remotion`** و**`motion-design`** و**`creative-director`** و**`video-scripting`:** بتتسحب من مستودعات أصحابها الرسمية، وكل مزامنة أو تحديث بيجيب أحدث إصدار.
+- **`logo-design`:** تصميم اللوجو من البريف لدليل الهوية، مع مكتبة فيها أكتر من 1400 علامة مصنفة.
+- **`hyperframes`** و**`remotion`** و**`motion-design`** و**`creative-director`** و**`video-scripting`** و**`logo-design`:** بتتسحب من مستودعات أصحابها الرسمية، وكل مزامنة أو تحديث بيجيب أحدث إصدار.
 - **أدوات FFmpeg:** مكساج الصوت، وفحص الجودة، والتصدير لكل منصة. بتشتغل من غير Claude كمان.
 
 ### الخصوصية

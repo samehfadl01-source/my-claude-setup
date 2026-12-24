@@ -5,7 +5,7 @@
     "name": "samehfadl01-source",
     "url": "https://github.com/samehfadl01-source"
   },
-  "description": "One place for a video studio's Claude plugins: the studio's own skills, plus the makers' official HyperFrames, Remotion, motion-design, creative-director and scripting skills at their latest version.",
+  "description": "One place for a video studio's Claude plugins: the studio's own skills, plus the makers' official HyperFrames, Remotion, motion-design, creative-director, scripting and logo skills at their latest version.",
   "plugins": [
     {
       "name": "creative-studio",
@@ -89,6 +89,20 @@
       "tags": ["video", "scripts", "prompts"],
       "strict": false,
       "skills": ["./hook-writer", "./short-form-video-script", "./scripting-and-storyboarding", "./nano-banana"]
+    },
+    {
+      "name": "logo-design",
+      "displayName": "Logo Design",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/kaankiziltug/logo-design-skill.git"
+      },
+      "description": "The logo-design-skill by kaankiziltug: brief, concepts, SVG marks, testing and brand guidelines, with a library of 1,400+ classified logos.",
+      "author": { "name": "kaankiziltug", "url": "https://github.com/kaankiziltug" },
+      "homepage": "https://github.com/kaankiziltug/logo-design-skill",
+      "license": "MIT",
+      "category": "design",
+      "tags": ["logo", "branding", "svg"]
     }
   ]
 }
