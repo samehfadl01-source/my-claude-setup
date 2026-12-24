@@ -4,7 +4,7 @@ A video studio for **Claude**: motion graphics, commercial ads and cinematic AI 
 
 ## Install
 
-**On your Claude account, for every device.** In [claude.ai](https://claude.ai/customize/plugins) or the desktop app, open **Plugins → Add → Add marketplace**, enter `samehfadl01-source/my-claude-setup`, then add the plugins you want. They follow your account to the web, desktop, mobile and cloud sessions, and new versions arrive by themselves.
+**On your Claude account, for every device.** In [claude.ai](https://claude.ai/customize/plugins) or the desktop app, open **Plugins → Add → Add marketplace**, enter `samehfadl01-source/my-claude-setup`, then add the plugins you want. They follow your account to the web, desktop, mobile and cloud sessions. For new versions to arrive by themselves, open **Add → Manage marketplaces** and turn on **Sync automatically** for this marketplace.
 
 **On one computer, in Claude Code:**
 
@@ -78,7 +78,7 @@ This repository is public. Keep client design systems, folder links and IDs in e
 
 ### التثبيت
 
-**على حسابك في Claude (لكل الأجهزة):** من [claude.ai](https://claude.ai/customize/plugins) أو تطبيق الكمبيوتر افتح **Plugins ← Add ← Add marketplace**، واكتب `samehfadl01-source/my-claude-setup`، وبعدها ضيف الإضافات اللي محتاجها. هتلاقيها معاك على الويب والكمبيوتر والموبايل والجلسات السحابية، والإصدارات الجديدة بتوصل لوحدها.
+**على حسابك في Claude (لكل الأجهزة):** من [claude.ai](https://claude.ai/customize/plugins) أو تطبيق الكمبيوتر افتح **Plugins ← Add ← Add marketplace**، واكتب `samehfadl01-source/my-claude-setup`، وبعدها ضيف الإضافات اللي محتاجها. هتلاقيها معاك على الويب والكمبيوتر والموبايل والجلسات السحابية. وعشان الإصدارات الجديدة توصل لوحدها، افتح **Add ← Manage marketplaces** وشغّل **Sync automatically** للمستودع ده.
 
 **على جهاز واحد من Claude Code:**
 
