@@ -32,6 +32,20 @@ brew install ffmpeg node git python@3.12
 
 Without Homebrew, start with https://brew.sh. This FFmpeg cannot burn captions in: `rtl-motion`, section 5, says what to add when that is needed.
 
+## The library
+
+Only when the owner keeps one (see the `studio` skill). Google Drive makes it a normal folder on this computer:
+
+```powershell
+winget install -e --id Google.GoogleDrive --accept-source-agreements --accept-package-agreements
+```
+
+On a Mac: `brew install --cask google-drive`.
+
+1. The owner signs in, opens Google Drive's **Preferences > My Drive** and chooses **Mirror files**. With "Stream files", a tool can meet a file that is not on the disk yet. Then wait until the library is complete.
+2. If the library holds rules for Claude (`08 Tools/rules/*.md`), copy them to `~/.claude/rules/`: Claude reads those in every session on this computer. Correct the library's path in the copy when it is different here.
+3. Add the library's full path to `permissions.additionalDirectories` in `~/.claude/settings.json`, so that a session in any project can use it without asking each time.
+
 ## Room for the skills
 
 Claude picks a skill by its description. When many are installed, Claude Code shortens most of the descriptions. Add this line to `~/.claude/settings.json` (on Windows `C:\Users\<name>\.claude\settings.json`) and keep everything else in the file. It counts from the next session.

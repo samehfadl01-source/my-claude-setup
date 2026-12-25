@@ -1,6 +1,7 @@
 #!/bin/bash
 # Proves that the studio's scripts work on this computer: makes short test media, runs every script on it
-# and checks the results. Needs FFmpeg. The same on macOS, Linux and Windows (Git Bash). It installs nothing.
+# and checks the results. Needs FFmpeg, Git, Python and the internet. The same on macOS, Linux and Windows (Git Bash).
+# It installs nothing.
 #
 # Usage: bash scripts/test.sh
 set -euo pipefail
@@ -108,6 +109,15 @@ printf '{ "model": "opus", "skillListingBudgetFraction": 0.05 }\n' > "$CLAUDE_CO
 mkdir "$CLAUDE_CONFIG_DIR/rules" && echo old > "$CLAUDE_CONFIG_DIR/rules/creative-studio.md"
 expect "install: keeps a value that is already there" 0 'skillListingBudgetFraction: 0\.05' bash "$REPO/install.sh" --skills-only
 expect "install: old rules are in the backups" 0 'creative-studio\.md' find "$CLAUDE_CONFIG_DIR/backups" -type f
+
+# --- save_tools.py, on the smallest plugin that comes from its maker's repository ---
+PYTHON=python3
+python3 -c '' 2>/dev/null || PYTHON=python # Windows
+save() { "$PYTHON" "$REPO/scripts/save_tools.py" "مكتبة/08 Tools" "$@"; }
+expect "copies: a plugin is saved from its source" 0 '^saved +motion-design, 20[0-9-]+, ' save motion-design
+expect "copies: nothing new, so nothing is downloaded" 0 '^same +motion-design' save motion-design
+expect "copies: the zip opens and holds the skill" 0 '^motion-design/.*SKILL\.md' "$PYTHON" -m zipfile -l "مكتبة/08 Tools/motion-design.zip"
+expect "copies: a name that is not in the list is reported" 1 'Not in the list: nothing' save nothing
 
 echo
 if [ "$FAILED" = 0 ]; then echo "All good."; else echo "$FAILED failed."; exit 1; fi
