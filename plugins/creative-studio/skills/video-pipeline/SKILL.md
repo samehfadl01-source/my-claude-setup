@@ -31,7 +31,7 @@ public/               assets via staticFile()
 - Animate with `spring`/`interpolate` only (no CSS animations/transitions).
 - Props typed with zod; duration via `calculateMetadata`.
 - Arabic: RTL + Arabic font loaded via `@remotion/google-fonts` with `subsets: ["arabic"]` (`rtl-motion` skill).
-- Render: `npx remotion render <id> out/<name>.mp4 --codec=h264 --crf=18`
+- Render: `npx remotion render <id> out/<name>.mp4 --codec=h264 --crf=18 --color-space=bt709`. Without the last flag Remotion 4 writes BT.601, and brand colors shift in many players.
 
 ## 4. FFmpeg (`scripts/*.sh`)
 - Probe: `ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,duration -of json in.mp4`

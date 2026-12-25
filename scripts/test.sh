@@ -28,6 +28,8 @@ expect() {
 }
 ff() { ffmpeg -y -v error -nostdin "$@"; }
 size() { ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "$1"; }
+# The middle of the picture in red, green and blue, as a player sees it that takes every video for BT.709.
+color() { ff -i "$1" -frames:v 1 -vf "crop=2:2,scale=in_color_matrix=bt709:in_range=tv,format=rgb24" -f rawvideo - | od -An -tu1 | awk 'NR == 1 { print $1, $2, $3 }'; }
 
 ffmpeg -version | head -1
 
@@ -57,6 +59,13 @@ for preset in reels:1080x1920 feed:1080x1350 square:1080x1080 preview:720x1280 y
 done
 expect "export: fill a square, at -16 LUFS" 0 'square\): 1080x1080' bash "$EXPORT" --in render.mp4 --out crop.mp4 --preset square --fit crop --lufs -16
 expect "check: the export passes at its own level" 0 '^== 0 failed' bash "$QA" crop.mp4 --lufs -16
+
+# A brand orange (255 90 31), written as Remotion 4 writes it: BT.601 in full range.
+ff -f lavfi -i "color=0xFF5A1F:s=1080x1920:r=30:d=1,format=rgb24" -vf "scale=out_color_matrix=bt601:out_range=pc,format=yuvj420p" \
+  -colorspace bt470bg -color_range pc -c:v libx264 -preset ultrafast remotion.mp4
+expect "check: Remotion's default color is pointed out" 0 'WARN  BT\.601' bash "$QA" remotion.mp4
+expect "export: the same video" 0 'reels\): 1080x1920' bash "$EXPORT" --in remotion.mp4 --out brand.mp4 --preset reels
+expect "export: its brand color stays the same" 0 '^25[0-5] (8[5-9]|9[0-5]) (2[6-9]|3[0-6])$' color brand.mp4
 
 # --- rtl-motion: the command that keeps mixed Arabic lines in order, taken from the skill itself ---
 printf '1\r\n00:00:00,000 --> 00:00:02,000\r\nمع HyperFrames\r\nplain\r\n' > captions.srt

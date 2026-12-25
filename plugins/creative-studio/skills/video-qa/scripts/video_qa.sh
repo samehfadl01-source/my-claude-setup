@@ -65,9 +65,12 @@ case "$DUR" in
   ''|N/A) fail "no duration: this is a raw stream, not a finished file. Remux it: ffmpeg -i in -c copy out.mp4"
     echo "== $FAILS failed"; exit 1 ;;
 esac
-if [ "$CODEC" = h264 ] && [ "$PIX" = yuv420p ]; then pass "H.264 yuv420p plays everywhere"
+if [ "$CODEC" = h264 ] && [ "${PIX/yuvj/yuv}" = yuv420p ]; then pass "H.264 yuv420p plays everywhere"
 elif [ "$CODEC" = h264 ]; then fail "H.264 in $PIX does not play in QuickTime or on phones: export with export_social.sh"
 else warn "$CODEC $PIX is a master, not an upload: export with export_social.sh"; fi
+case "$PIX $(probe v:0 color_range) $(probe v:0 color_space)" in
+  yuvj*|*" pc "*|*bt470bg|*smpte170m) warn "BT.601 or full-range color: brand colors shift in some players. Export with export_social.sh, or render Remotion with --color-space=bt709" ;;
+esac
 
 case "${W}x${H}" in
   1920x1080|2560x1440|3840x2160) pass "size ${W}x${H} (16:9)" ;;
