@@ -1,4 +1,4 @@
-# Temporary: finds out whether a finished Dependabot check can start a workflow. Remove it once the test has its answer.
+# Temporary: finds out whether a workflow that Dependabot's check starts may write here. The pushes are dry runs.
 name: Clock test (dependabot)
 on:
   workflow_run:
@@ -6,8 +6,19 @@ on:
     types: [completed]
 permissions: {}
 jobs:
-  tick:
+  write:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 3
+    permissions:
+      contents: write
     steps:
-      - run: date -u
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: git push --dry-run origin HEAD:refs/heads/clock-test-never-created
+  control:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: if git push --dry-run origin HEAD:refs/heads/clock-test-never-created; then echo "a read-only token passes too, so this test proves nothing"; exit 1; fi
