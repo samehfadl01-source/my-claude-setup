@@ -73,6 +73,24 @@ for video in remotion remotion-png; do
   expect "check: the exported color passes" 0 'PASS  color is labelled BT\.709' bash "$QA" "$video-reels.mp4"
 done
 
+# --- video-pipeline: its commands for a proxy and for joining clips, taken from the skill itself ---
+recipe() { bash -c "$(grep -oE "$1[^\`]+" "$SKILLS/video-pipeline/SKILL.md" | head -1 | sed 's/^ffmpeg/ffmpeg -y -v error -nostdin/')"; }
+ff -f lavfi -i "testsrc2=s=640x360:r=25:d=1" -c:v prores_ks -pix_fmt yuv422p10le in.mov
+recipe 'ffmpeg -i in\.mov'
+expect "proxy: players can open the proxy of a ProRes file" 0 '^yuv420p([^0-9]|$)' ffprobe -v error -show_entries stream=pix_fmt -of csv=p=0 proxy.mp4
+# Ten clips of 45 frames. Each beeps half a second after its first frame.
+ff -f lavfi -i "color=s=320x180:r=30:d=1.5" -f lavfi -i "aevalsrc='if(between(t,0.5,1),0.5*sin(6283*t),0)':s=48000:d=1.5" -ac 2 -c:v libx264 -c:a aac clip.mp4
+for i in 1 2 3 4 5 6 7 8 9 10; do echo "file 'clip.mp4'"; done > list.txt
+recipe 'ffmpeg -f concat'
+ff -i out.mp4 -vn joined.wav # the sound in one run, as a player hears it
+tenth_beep() {
+  local frame
+  frame="$(ffprobe -v error -select_streams v -show_entries packet=pts_time -of csv=p=0 out.mp4 | LC_ALL=C sort -n | sed -n 406p)"
+  ffmpeg -nostdin -i joined.wav -af silencedetect=n=-30dB:d=0.1 -f null - 2>&1 |
+    awk -v frame="$frame" '/silence_end/ && ++n == 10 { sub(/.*silence_end: */, ""); printf "%.0f ms late\n", ($1 - frame - 0.5) * 1000 }'
+}
+expect "concat: the sound stays on the picture after nine joins" 0 '^-?[0-9] ms late$' tenth_beep
+
 # --- rtl-motion: the command that keeps mixed Arabic lines in order, taken from the skill itself ---
 printf '1\r\n00:00:00,000 --> 00:00:02,000\r\nمع HyperFrames\r\nplain\r\n' > captions.srt
 FIX="$(grep -m 1 '^perl ' "$SKILLS/rtl-motion/SKILL.md")"
