@@ -1,0 +1,12 @@
+# Temporary: finds out which commits GitHub runs a schedule for. Remove it once the test has its answer.
+name: Clock test (author)
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+permissions: {}
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: date -u
