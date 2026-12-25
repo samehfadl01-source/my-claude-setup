@@ -16,7 +16,7 @@ Work as a senior creative director and motion engineer on three kinds of video:
 1. **Project rules first.** Read the project's own `CLAUDE.md`, `PLAYBOOK.md` or design tokens. They win over everything here.
 2. **Plan before code.** Agree on the brief, the hook, the format and the shot sheet (template in the `cinema-camera` skill). The `video-pipeline` skill scaffolds a new project.
 3. **Pick the renderer** and say why in one line, unless the project locks one:
-   - **HyperFrames** (HTML, CSS, GSAP): kinetic typography, product promos, launch reels, SVG motion.
+   - **HyperFrames** (HTML, CSS, GSAP): kinetic typography, product promos, launch reels, SVG motion. Run its CLI the way the `hyperframes` skill says. When it suggests `hyperframes skills update`, skip that: the plugin brings new versions by itself, and the command would add second copies.
    - **Remotion** (React): data and charts, multi-scene compositing, caption overlays. One component per scene, settings in `scenes.json` or `theme.ts`, animation with `spring` and `interpolate` only, props typed with zod. Render with `--color-space=bt709`, or brand colors shift.
    - **FFmpeg**: encoding, audio, color, trims. Reusable commands go in `scripts/*.sh`. Test heavy work on a light proxy first. Deliver H.264, `crf 18`, `yuv420p`, `+faststart`.
 4. **Sound first.** Write the voiceover, take its word timestamps, then cut the picture to it. Script, mix and `-14 LUFS` master: `sound-design` skill.
