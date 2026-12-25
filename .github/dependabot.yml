@@ -1,0 +1,11 @@
+# A clock and nothing else. This check starts update-hyperframes.yml once a day, which is as often as Dependabot allows.
+# It ignores every update, so it never opens a pull request.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: cron
+      cronjob: "17 5 * * *"
+    ignore:
+      - dependency-name: "*"

@@ -2,8 +2,12 @@ name: Update HyperFrames
 
 # Refreshes plugins/hyperframes from HeyGen's newest release. scripts/update_hyperframes.sh says why it is a copy.
 on:
+  # The daily clock is Dependabot's check (.github/dependabot.yml): GitHub's own schedule cannot be relied on.
+  workflow_run:
+    workflows: ["Dependabot Updates"]
+    types: [completed]
   schedule:
-    - cron: "47 */2 * * *" # every two hours: GitHub skips some runs when it is busy
+    - cron: "47 */2 * * *" # extra looks between the daily ones, whenever GitHub starts them
   workflow_dispatch:
 
 permissions:
