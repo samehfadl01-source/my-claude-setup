@@ -36,7 +36,7 @@ ffmpeg -version | head -1
 # --- Test media: a "voice" that speaks and pauses, a short piece of "music", and a vertical picture ---
 ff -f lavfi -i "sine=f=220:r=24000:d=6" -af "volume='if(lt(mod(t,2),1.4),0.6,0)':eval=frame" -ac 1 voice.wav
 ff -f lavfi -i "sine=f=440:r=44100:d=3" -ac 2 music.mp3
-ff -f lavfi -i "testsrc2=s=1080x1920:r=30:d=4" -c:v libx264 -preset ultrafast -pix_fmt yuv420p picture.mp4
+ff -f lavfi -i "testsrc2=s=1080x1920:r=30:d=4" -vf "setparams=colorspace=bt709:range=tv" -c:v libx264 -preset ultrafast -pix_fmt yuv420p picture.mp4
 
 # --- sound-design ---
 MIX="$SKILLS/sound-design/scripts/mix_audio.sh"
@@ -63,9 +63,15 @@ expect "check: the export passes at its own level" 0 '^== 0 failed' bash "$QA" c
 # A brand orange (255 90 31), written as Remotion 4 writes it: BT.601 in full range.
 ff -f lavfi -i "color=0xFF5A1F:s=1080x1920:r=30:d=1,format=rgb24" -vf "scale=out_color_matrix=bt601:out_range=pc,format=yuvj420p" \
   -colorspace bt470bg -color_range pc -c:v libx264 -preset ultrafast remotion.mp4
-expect "check: Remotion's default color is pointed out" 0 'WARN  BT\.601' bash "$QA" remotion.mp4
-expect "export: the same video" 0 'reels\): 1080x1920' bash "$EXPORT" --in remotion.mp4 --out brand.mp4 --preset reels
-expect "export: its brand color stays the same" 0 '^25[0-5] (8[5-9]|9[0-5]) (2[6-9]|3[0-6])$' color brand.mp4
+# With PNG frames it writes BT.601 too, and no label.
+ff -f lavfi -i "color=0xFF5A1F:s=1080x1920:r=30:d=1,format=rgb24" -vf "scale=out_color_matrix=bt601:out_range=tv,format=yuv420p,setparams=colorspace=unknown:range=unknown" \
+  -metadata comment="Made with Remotion 4.0.551" -c:v libx264 -preset ultrafast remotion-png.mp4
+for video in remotion remotion-png; do
+  expect "check: the color of $video.mp4 is pointed out" 0 'WARN  color is not labelled BT\.709' bash "$QA" "$video.mp4"
+  expect "export: $video.mp4" 0 'reels\): 1080x1920' bash "$EXPORT" --in "$video.mp4" --out "$video-reels.mp4" --preset reels
+  expect "export: the brand color stays the same" 0 '^25[0-5] (8[5-9]|9[0-5]) (2[6-9]|3[0-6])$' color "$video-reels.mp4"
+  expect "check: the exported color passes" 0 'PASS  color is labelled BT\.709' bash "$QA" "$video-reels.mp4"
+done
 
 # --- rtl-motion: the command that keeps mixed Arabic lines in order, taken from the skill itself ---
 printf '1\r\n00:00:00,000 --> 00:00:02,000\r\nمع HyperFrames\r\nplain\r\n' > captions.srt

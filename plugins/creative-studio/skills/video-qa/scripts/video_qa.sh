@@ -68,8 +68,11 @@ esac
 if [ "$CODEC" = h264 ] && [ "${PIX/yuvj/yuv}" = yuv420p ]; then pass "H.264 yuv420p plays everywhere"
 elif [ "$CODEC" = h264 ]; then fail "H.264 in $PIX does not play in QuickTime or on phones: export with export_social.sh"
 else warn "$CODEC $PIX is a master, not an upload: export with export_social.sh"; fi
-case "$PIX $(probe v:0 color_range) $(probe v:0 color_space)" in
-  yuvj*|*" pc "*|*bt470bg|*smpte170m) warn "BT.601 or full-range color: brand colors shift in some players. Export with export_social.sh, or render Remotion with --color-space=bt709" ;;
+COLOR="$(probe v:0 color_space), $(probe v:0 color_range) range"
+case "$COLOR" in
+  "bt709, tv range"|"bt709, unknown range") pass "color is labelled BT.709" ;;
+  bt2020*) warn "HDR color ($COLOR): many apps show it washed out. Deliver SDR unless the brief asks for HDR" ;;
+  *) warn "color is not labelled BT.709 ($COLOR): brand colors shift in some players. Export with export_social.sh, or render Remotion with --color-space=bt709" ;;
 esac
 
 case "${W}x${H}" in

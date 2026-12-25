@@ -42,13 +42,12 @@ done
 command -v ffmpeg >/dev/null 2>&1 || die "ffmpeg is required."
 [ -z "$LUFS" ] || grep -Eq '^-[0-9]+(\.[0-9]+)?$' <<<"$LUFS" || die "--lufs takes a negative number, e.g. -14"
 
-# One color standard for every player: BT.709 in TV range. Remotion 4 writes BT.601 in full range unless told otherwise,
-# and brand colors shift in the many players that take every HD video for BT.709.
-FROM=""
-case "$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt,color_range,color_space -of default=nw=1 "$IN" | tr '\n' ' ')" in
-  *=bt2020*) ;; # HDR stays as it is
-  *=bt470bg*|*=smpte170m*) FROM=bt601 ;;
-  *fmt=yuvj*|*range=pc*|*fmt=rgb*|*fmt=bgr*|*fmt=gbr*|*fmt=argb*|*fmt=abgr*|*fmt=pal8*) FROM=bt709 ;;
+# One color standard for every player: BT.709 in TV range, and labelled so. Remotion 4 writes BT.601 unless told otherwise,
+# with no label when its frames are PNG, and brand colors shift in the many players that take every HD video for BT.709.
+FROM=bt709
+case "$(ffprobe -v error -select_streams v:0 -show_entries stream=color_space:format_tags=comment -of default=nw=1 "$IN" | tr '\n' ' ')" in
+  *space=bt2020*) FROM="" ;; # HDR stays as it is
+  *space=bt470bg*|*space=smpte170m*|*space=unknown*"Made with Remotion"*) FROM=bt601 ;;
 esac
 COLOR="${FROM:+:in_color_matrix=$FROM:out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv}"
 # Square the pixels first, so an anamorphic source keeps its shape.
