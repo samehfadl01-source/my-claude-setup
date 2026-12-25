@@ -59,17 +59,20 @@ Claude Code shortens the descriptions it picks from when many skills are install
 
 ## Scripts
 
-They work without Claude too, and need only FFmpeg, plus Git Bash on Windows. Each one explains itself with `--help`. `bash scripts/test.sh` tries them all on your computer, and GitHub runs the same test on Windows, macOS and Linux after every change.
+They work without Claude too. The first three need only FFmpeg, plus Git Bash on Windows; the last one needs Git and Python. Each one explains itself with `--help`. `bash scripts/test.sh` tries them all on your computer, and GitHub runs the same test on Windows, macOS and Linux after every change.
 
 | Script | What it does |
 | :--- | :--- |
 | [`mix_audio.sh`](plugins/creative-studio/skills/sound-design/scripts/mix_audio.sh) | Cleans and levels a voiceover, ducks the music under it, fades it out, and masters to an exact loudness |
 | [`video_qa.sh`](plugins/creative-studio/skills/video-qa/scripts/video_qa.sh) | `PASS` / `WARN` / `FAIL` for codec, color, size, loudness, true peak and more, plus a contact sheet |
 | [`export_social.sh`](plugins/creative-studio/skills/video-qa/scripts/export_social.sh) | H.264 delivery files: `youtube`, `reels`, `feed` (4:5), `square`, `preview` |
+| [`save_tools.py`](scripts/save_tools.py) | Keeps a copy of every plugin and open-source project the studio uses, one zip each with an index, in a folder you choose |
 
 ## Private brand and client rules
 
 This repository is public, and nothing in it belongs to one client, project or computer. Keep client design systems, folder links and IDs in each project's own `CLAUDE.md`, or in a gitignored `CLAUDE.local.md` beside it.
+
+**Your library.** Keep your brands, client files and past projects in one folder with a `PROJECTS.md` at its top, in Google Drive for example. The `studio` skill looks there before new work, whatever project is open, and saves the finished work back.
 
 ## Licence
 
@@ -111,7 +114,10 @@ bash my-claude-setup/install.sh
 - **`remotion`** و**`motion-design`** و**`creative-director`** و**`video-scripting`** و**`logo-design`:** بتتسحب من مستودعات أصحابها الرسمية، وكل مزامنة أو تحديث بيجيب أحدث إصدار.
 - **أوصاف المهارات:** Claude Code بيقصّر الأوصاف اللي بيختار منها لما المهارات تكتر. تجهيز الجهاز اللي فوق بيوسّع لها مكان، وكمان `install.sh`. ولو عاوز تعملها بإيدك ضيف `"skillListingBudgetFraction": 0.03` في `~/.claude/settings.json`.
 - **أدوات FFmpeg:** مكساج الصوت، وفحص الجودة، والتصدير لكل منصة. بتشتغل من غير Claude كمان، ومتجرّبة على ويندوز وماك ولينكس بعد كل تعديل.
+- **`save_tools.py`:** بيحفظ نسخة من كل إضافة ومشروع مفتوح المصدر بيشتغل بيه الاستوديو، كل واحد في ملف zip ومعاهم فهرس، في الفولدر اللي تختاره.
 
 ### الخصوصية
 
 المستودع ده عام، ومفيهوش حاجة تخص عميل أو مشروع أو جهاز بعينه. أي هوية أو روابط خاصة بعميل مكانها ملف `CLAUDE.md` بتاع مشروعه، أو ملف `CLAUDE.local.md` جنبه متضاف في `.gitignore`.
+
+**مكتبتك:** احفظ هوياتك وملفات عملائك ومشاريعك السابقة في فولدر واحد فيه ملف `PROJECTS.md`، على Google Drive مثلاً. مهارة `studio` بترجع له قبل أي شغل جديد، أياً كان المشروع المفتوح، وبتحفظ فيه الشغل بعد ما يخلص.
