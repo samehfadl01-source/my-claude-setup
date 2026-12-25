@@ -1,11 +1,12 @@
 #!/bin/bash
 # Proves that the studio's scripts work on this computer: makes short test media, runs every script on it
-# and checks the results. Needs FFmpeg. The same on macOS, Linux and Windows (Git Bash).
+# and checks the results. Needs FFmpeg. The same on macOS, Linux and Windows (Git Bash). It installs nothing.
 #
 # Usage: bash scripts/test.sh
 set -euo pipefail
 
-SKILLS="$(cd "$(dirname "$0")/.." && pwd)/plugins/creative-studio/skills"
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+SKILLS="$REPO/plugins/creative-studio/skills"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 mkdir "$WORK/فيلم تجريبي 1" # a space and Arabic letters, like a real project folder
@@ -66,6 +67,14 @@ expect "captions: Arabic lines are marked once" 0 '^1$' grep -c "$(printf '^\342
 # --- openmontage ---
 mkdir -p OpenMontage/remotion-composer elsewhere/deep && touch OpenMontage/AGENT_GUIDE.md
 expect "OpenMontage: found from a folder below it" 0 '/OpenMontage$' env -u OPENMONTAGE_DIR bash -c "cd elsewhere/deep && bash '$SKILLS/openmontage/scripts/setup_openmontage.sh' --where"
+
+# --- install.sh, on a configuration of its own. Called as in a cloud session, it leaves the plugins alone. ---
+export CLAUDE_CODE_REMOTE=true CLAUDE_CONFIG_DIR="$PWD/new computer/.claude"
+expect "install: writes the settings on a new computer" 0 'skillListingBudgetFraction: 0\.03' bash "$REPO/install.sh" --skills-only
+printf '{ "model": "opus", "skillListingBudgetFraction": 0.05 }\n' > "$CLAUDE_CONFIG_DIR/settings.json"
+mkdir "$CLAUDE_CONFIG_DIR/rules" && echo old > "$CLAUDE_CONFIG_DIR/rules/creative-studio.md"
+expect "install: keeps a value that is already there" 0 'skillListingBudgetFraction: 0\.05' bash "$REPO/install.sh" --skills-only
+expect "install: old rules are in the backups" 0 'creative-studio\.md' find "$CLAUDE_CONFIG_DIR/backups" -type f
 
 echo
 if [ "$FAILED" = 0 ]; then echo "All good."; else echo "$FAILED failed."; exit 1; fi

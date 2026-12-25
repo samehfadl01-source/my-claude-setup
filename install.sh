@@ -97,6 +97,7 @@ rmdir "$CONFIG/scripts" "$CONFIG/templates" "$CONFIG/rules" 2>/dev/null
 echo "==> Settings"
 # Claude picks a skill by its description. When many are installed, Claude Code shortens most of the descriptions
 # to fit 1% of the context. 3% holds all of them. A value that is already there stays.
+mkdir -p "$CONFIG"
 PYTHON=python3
 python3 -c '' 2>/dev/null || PYTHON=python # Windows
 "$PYTHON" -I - "$CONFIG/settings.json" <<'PY' || warn "skillListingBudgetFraction was not set"
