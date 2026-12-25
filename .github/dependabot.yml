@@ -5,6 +5,6 @@ updates:
     directory: /
     schedule:
       interval: cron
-      cronjob: "*/10 * * * *"
+      cronjob: "28 16 * * *"
     ignore:
       - dependency-name: "*"
