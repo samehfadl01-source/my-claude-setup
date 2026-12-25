@@ -42,8 +42,17 @@ done
 command -v ffmpeg >/dev/null 2>&1 || die "ffmpeg is required."
 [ -z "$LUFS" ] || grep -Eq '^-[0-9]+(\.[0-9]+)?$' <<<"$LUFS" || die "--lufs takes a negative number, e.g. -14"
 
+# One color standard for every player: BT.709 in TV range. Remotion 4 writes BT.601 in full range unless told otherwise,
+# and brand colors shift in the many players that take every HD video for BT.709.
+FROM=""
+case "$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt,color_range,color_space -of default=nw=1 "$IN" | tr '\n' ' ')" in
+  *=bt2020*) ;; # HDR stays as it is
+  *=bt470bg*|*=smpte170m*) FROM=bt601 ;;
+  *fmt=yuvj*|*range=pc*|*fmt=rgb*|*fmt=bgr*|*fmt=gbr*|*fmt=argb*|*fmt=abgr*|*fmt=pal8*) FROM=bt709 ;;
+esac
+COLOR="${FROM:+:in_color_matrix=$FROM:out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv}"
 # Square the pixels first, so an anamorphic source keeps its shape.
-SQUARE="scale='trunc(iw*sar/2)*2':'trunc(ih/2)*2',setsar=1"
+SQUARE="scale='trunc(iw*sar/2)*2':'trunc(ih/2)*2'$COLOR,setsar=1"
 fit() { # fit <width> <height>
   case "$FIT" in
     pad) echo "$SQUARE,scale=$1:$2:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=$1:$2:(ow-iw)/2:(oh-ih)/2:color=0x0B0E14,setsar=1" ;;

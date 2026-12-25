@@ -13,7 +13,7 @@ A video is not finished until it passes this. On Windows run the scripts with th
 bash "${CLAUDE_SKILL_DIR}/scripts/video_qa.sh" render.mp4
 ```
 
-It prints `PASS`, `WARN` or `FAIL` for codec, size, frame rate, faststart, decoding, blank opening, loudness (`-17` to `-13 LUFS`), true peak (`-1 dBTP` or lower), length of picture and sound, and a clean ending. It exits with an error when something fails. For TV add the channel's loudness, for example `--lufs -23`.
+It prints `PASS`, `WARN` or `FAIL` for codec, color, size, frame rate, faststart, decoding, blank opening, loudness (`-17` to `-13 LUFS`), true peak (`-1 dBTP` or lower), length of picture and sound, and a clean ending. It exits with an error when something fails. For TV add the channel's loudness, for example `--lufs -23`.
 
 Fix every `FAIL` and run it again. Explain or fix every `WARN`.
 
@@ -42,5 +42,6 @@ bash "${CLAUDE_SKILL_DIR}/scripts/export_social.sh" --in render.mp4 --out delive
 - Presets: `youtube` (source size), `reels` (9:16), `feed` (4:5), `square` (1:1), `preview` (light review copy).
 - `--fit crop` fills the frame instead of adding bars. For an important piece, recompose the layout for the new ratio rather than cropping.
 - `--lufs -14` corrects the loudness during export.
+- Color comes out in BT.709, which every player expects, whatever the renderer wrote.
 
 Run the checks on the exported file too: that is the file people see.
