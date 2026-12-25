@@ -3,7 +3,7 @@ name: Test
 # Runs the studio's scripts on Windows, macOS and Linux, and checks the plugin files, after every change.
 on:
   push:
-    branches: [main, claude/keen-edison-87880n]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
