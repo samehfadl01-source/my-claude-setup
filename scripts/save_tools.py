@@ -9,6 +9,7 @@ and when a source is gone its last copy stays. Needs Git.
 """
 import datetime
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -44,7 +45,9 @@ A copy of every skill and open-source project the studio uses, made by `scripts/
 def git(*args):
     # Without these two, Git for Windows would change the line endings inside the zip.
     command = ["git", "-c", "core.autocrlf=false", "-c", "core.eol=lf", *args]
-    return subprocess.run(command, check=True, stdout=subprocess.PIPE, encoding="utf-8").stdout.strip()
+    # For a repository that is gone, GitHub asks for a password. Fail instead of waiting for one.
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"}
+    return subprocess.run(command, check=True, stdout=subprocess.PIPE, encoding="utf-8", env=env).stdout.strip()
 
 
 def read(path):
@@ -70,7 +73,8 @@ def tools():
 
 def main():
     for stream in (sys.stdout, sys.stderr):
-        stream.reconfigure(encoding="utf-8")  # folder names in any language, also on Windows
+        # Folder names in any language, also on Windows, and each line as it happens: a big project takes minutes.
+        stream.reconfigure(encoding="utf-8", line_buffering=True)
     if sys.argv[1:] in (["-h"], ["--help"]):
         print(__doc__.strip())
         return 0
@@ -88,6 +92,8 @@ def main():
     if index.exists():
         rows = {m[1]: m[0] for m in re.finditer(r"^\| `([^`]+)\.zip` \|.*$", index.read_text(encoding="utf-8"), re.M)}
 
+    order = [tool["name"] for tool in everything]
+    intro = INTRO.format(name=everything[0]["name"], url=everything[0]["url"])
     failed = 0
     for tool in everything:
         name, url = tool["name"], tool["url"]
@@ -116,13 +122,11 @@ def main():
             f"| `{name}.zip` | [{tool.get('displayName', name)}]({url}): {tool['description']} | {tool['license']} "
             f"| [{date}]({url}/tree/{commit}) | {datetime.date.today()} |"
         )
-        print(f"saved    {name}, {date}, {target.stat().st_size / 1e6:.1f} MB")
-
-    order = [tool["name"] for tool in everything]
-    table = sorted(rows, key=lambda name: (order.index(name) if name in order else len(order), name))
-    intro = INTRO.format(name=everything[0]["name"], url=everything[0]["url"])
-    with index.open("w", encoding="utf-8", newline="\n") as file:
-        file.write(intro + "".join(rows[name] + "\n" for name in table))
+        # The index is written after each one, so a run that is stopped halfway can go on from there.
+        table = sorted(rows, key=lambda row: (order.index(row) if row in order else len(order), row))
+        with index.open("w", encoding="utf-8", newline="\n") as file:
+            file.write(intro + "".join(rows[row] + "\n" for row in table))
+        print(f"saved    {name}, {date}, {target.stat().st_size / 1e6:.2f} MB")
     return 1 if failed else 0
 
 
