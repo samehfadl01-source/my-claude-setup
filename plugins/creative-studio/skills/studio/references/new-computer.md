@@ -42,7 +42,7 @@ winget install -e --id Google.GoogleDrive --accept-source-agreements --accept-pa
 
 On a Mac: `brew install --cask google-drive`.
 
-1. The owner signs in, opens Google Drive's **Preferences > My Drive** and chooses **Mirror files**. With "Stream files", a tool can meet a file that is not on the disk yet. Then wait until the library is complete.
+1. The owner signs in to Google Drive, opens its **Settings > Preferences** and, for My Drive, chooses **Mirror files**. With "Stream files", a tool can meet a file that is not on the disk yet. Then wait until the library is complete.
 2. If the library holds rules for Claude (`08 Tools/rules/*.md`), copy them to `~/.claude/rules/`: Claude reads those in every session on this computer. Correct the library's path in the copy when it is different here.
 3. Add the library's full path to `permissions.additionalDirectories` in `~/.claude/settings.json`, so that a session in any project can use it without asking each time.
 
