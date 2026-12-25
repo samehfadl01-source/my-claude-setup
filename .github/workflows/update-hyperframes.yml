@@ -3,26 +3,59 @@ name: Update HyperFrames
 # Refreshes plugins/hyperframes from HeyGen's newest release. scripts/update_hyperframes.sh says why it is a copy.
 on:
   schedule:
-    - cron: "23 4 * * *"
+    - cron: "23 4,10,16,22 * * *" # four times a day: GitHub skips some runs when it is busy
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency: update-hyperframes
 
 jobs:
-  update:
+  # The new release runs here first, where it cannot change this repository.
+  try:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.copy.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: bash scripts/update_hyperframes.sh
-      - name: Commit the new release, if there is one
+      - name: Copy the newest release
+        id: copy
+        run: |
+          bash scripts/update_hyperframes.sh
+          git add -A -f plugins/hyperframes
+          if git diff --cached --quiet; then echo "Already the newest release"; exit 0; fi
+          echo "version=$(jq -r .version plugins/hyperframes/.claude-plugin/plugin.json)" >> "$GITHUB_OUTPUT"
+      - name: Render the Arabic starter with it
+        if: steps.copy.outputs.version
+        env:
+          VERSION: ${{ steps.copy.outputs.version }}
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          cp -R plugins/creative-studio/skills/rtl-motion/assets/hyperframes-rtl-starter "$RUNNER_TEMP/film"
+          cd "$RUNNER_TEMP/film"
+          npx --yes "hyperframes@$VERSION" check
+          npx --yes "hyperframes@$VERSION" render --output film.mp4
+          bash "$GITHUB_WORKSPACE/plugins/creative-studio/skills/video-qa/scripts/video_qa.sh" film.mp4
+
+  publish:
+    needs: try
+    if: needs.try.outputs.version
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.try.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash scripts/update_hyperframes.sh "v$VERSION"
+      - name: Commit it
         run: |
           # -f: HeyGen's own .gitignore files must not leave anything out of the copy
           git add -A -f plugins/hyperframes
-          if git diff --cached --quiet; then echo "Already the newest release"; exit 0; fi
-          version="$(jq -r .version plugins/hyperframes/.claude-plugin/plugin.json)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -q -m "Update HyperFrames to $version"
+          git commit -q -m "Update HyperFrames to $VERSION"
           git push
