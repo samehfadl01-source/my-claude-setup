@@ -64,7 +64,7 @@ They work without Claude too, and need only FFmpeg, plus Git Bash on Windows. Ea
 | Script | What it does |
 | :--- | :--- |
 | [`mix_audio.sh`](plugins/creative-studio/skills/sound-design/scripts/mix_audio.sh) | Cleans and levels a voiceover, ducks the music under it, fades it out, and masters to an exact loudness |
-| [`video_qa.sh`](plugins/creative-studio/skills/video-qa/scripts/video_qa.sh) | `PASS` / `WARN` / `FAIL` for codec, size, loudness, true peak and more, plus a contact sheet |
+| [`video_qa.sh`](plugins/creative-studio/skills/video-qa/scripts/video_qa.sh) | `PASS` / `WARN` / `FAIL` for codec, color, size, loudness, true peak and more, plus a contact sheet |
 | [`export_social.sh`](plugins/creative-studio/skills/video-qa/scripts/export_social.sh) | H.264 delivery files: `youtube`, `reels`, `feed` (4:5), `square`, `preview` |
 
 ## Private brand and client rules

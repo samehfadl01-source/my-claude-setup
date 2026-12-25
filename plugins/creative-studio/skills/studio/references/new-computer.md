@@ -45,5 +45,5 @@ Claude picks a skill by its description. When many are installed, Claude Code sh
 Make a two-second clip and run the `video-qa` script on it. "No audio stream" is the one warning to expect:
 
 ```bash
-ffmpeg -y -v error -f lavfi -i testsrc2=s=1080x1920:r=30:d=2 -pix_fmt yuv420p -movflags +faststart test.mp4
+ffmpeg -y -v error -f lavfi -i testsrc2=s=1080x1920:r=30:d=2 -vf setparams=colorspace=bt709:range=tv -pix_fmt yuv420p -movflags +faststart test.mp4
 ```
