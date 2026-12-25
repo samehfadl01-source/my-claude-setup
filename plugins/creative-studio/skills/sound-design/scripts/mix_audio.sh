@@ -50,7 +50,7 @@ for bin in ffmpeg ffprobe; do
   command -v "$bin" >/dev/null 2>&1 || die "$bin is required."
 done
 for n in "$LUFS" "$MUSIC_DB" "$FADE" "${DURATION:-1}"; do
-  printf '%s' "$n" | grep -Eq '^-?[0-9]+(\.[0-9]+)?$' || die "not a number: $n"
+  grep -Eq '^-?[0-9]+(\.[0-9]+)?$' <<<"$n" || die "not a number: $n"
 done
 
 mkdir -p "$(dirname "$OUT")"
@@ -83,9 +83,9 @@ if [ -n "$MUSIC" ]; then
   FADE="$(calc "($FADE < $LENGTH / 3) ? $FADE : $LENGTH / 3")"
   ff -i "$TMP/voice.wav" -stream_loop -1 -i "$MUSIC" -filter_complex "
     [0:a]apad=whole_dur=$LENGTH,atrim=0:$LENGTH,asplit=2[voice][key];
-    [1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=${GAIN}dB,atrim=0:$LENGTH[bed];
+    [1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=${GAIN}dB,atrim=0:${LENGTH}[bed];
     [bed][key]sidechaincompress=threshold=-34dB:ratio=6:attack=20:release=350[ducked];
-    [ducked]afade=t=out:st=$(calc "$LENGTH - $FADE"):d=$FADE[tail];
+    [ducked]afade=t=out:st=$(calc "$LENGTH - $FADE"):d=${FADE}[tail];
     [voice][tail]amix=inputs=2:duration=first:normalize=0[mix]" \
     -map "[mix]" -c:a pcm_f32le "$TMP/mix.wav"
 else

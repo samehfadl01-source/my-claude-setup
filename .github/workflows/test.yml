@@ -1,0 +1,46 @@
+name: Test
+
+# Runs the studio's scripts on Windows, macOS and Linux, and checks the plugin files, after every change.
+on:
+  push:
+    branches: [main, claude/keen-edison-87880n]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scripts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: FFmpeg for Windows, as the studio skill installs it
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements
+          Add-Content $env:GITHUB_PATH "$env:LOCALAPPDATA\Microsoft\WinGet\Links"
+      - name: FFmpeg for macOS
+        if: runner.os == 'macOS'
+        run: brew install -q ffmpeg
+      - name: FFmpeg for Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - run: bash scripts/test.sh
+        shell: bash
+
+  plugins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: claude plugin validate .
+      - run: claude plugin validate plugins/creative-studio
+      - run: claude plugin validate plugins/hyperframes

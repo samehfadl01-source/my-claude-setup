@@ -40,7 +40,7 @@ done
 [ -n "$IN" ] && [ -n "$OUT" ] || { usage >&2; die "--in and --out are required."; }
 [ -f "$IN" ] || die "video not found: $IN"
 command -v ffmpeg >/dev/null 2>&1 || die "ffmpeg is required."
-[ -z "$LUFS" ] || printf '%s' "$LUFS" | grep -Eq '^-[0-9]+(\.[0-9]+)?$' || die "--lufs takes a negative number, e.g. -14"
+[ -z "$LUFS" ] || grep -Eq '^-[0-9]+(\.[0-9]+)?$' <<<"$LUFS" || die "--lufs takes a negative number, e.g. -14"
 
 # Square the pixels first, so an anamorphic source keeps its shape.
 SQUARE="scale='trunc(iw*sar/2)*2':'trunc(ih/2)*2',setsar=1"

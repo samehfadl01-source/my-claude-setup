@@ -5,7 +5,7 @@ description: Arabic and RTL motion graphics in HyperFrames, Remotion and FFmpeg.
 
 # Arabic & RTL Motion Graphics
 
-**Starter:** `${CLAUDE_SKILL_DIR}/assets/hyperframes-rtl-starter/` is a tested 9:16 HyperFrames scene with every rule below applied. Copy it into the project rather than starting from an empty file.
+**Starter:** `${CLAUDE_SKILL_DIR}/assets/hyperframes-rtl-starter/` is a tested 9:16 HyperFrames scene with every rule below applied. Copy it into the project rather than starting from an empty file: `cp -R` in the Bash tool, on Windows too, where PowerShell cannot open a path this long.
 
 ## 1. Direction
 

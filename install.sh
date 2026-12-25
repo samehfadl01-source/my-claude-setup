@@ -60,22 +60,22 @@ if [ "${CLAUDE_CODE_REMOTE:-}" = true ] || [ -e /usr/local/bin/environment-manag
 elif [ -z "$CLAUDE" ]; then
   warn "Claude Code was not found. In Claude, open Plugins > Add > Add marketplace and enter $GITHUB"
 else
-  if grep -q "> $NAME\$" <<<"$("$CLAUDE" plugin marketplace list 2>/dev/null)"; then
+  if grep -q "\"name\": \"$NAME\"" <<<"$("$CLAUDE" plugin marketplace list --json 2>/dev/null)"; then
     "$CLAUDE" plugin marketplace update "$NAME" || warn "the plugin list was not updated"
   else
     # From GitHub, so updates keep coming; from this folder when GitHub cannot be reached.
     "$CLAUDE" plugin marketplace add "https://github.com/$GITHUB.git" ||
       "$CLAUDE" plugin marketplace add "$REPO" || warn "the plugin list was not added"
   fi
-  installed="$("$CLAUDE" plugin list 2>/dev/null)"
+  installed="$("$CLAUDE" plugin list --json 2>/dev/null | sed -n 's/.*"id": "\([^"]*\)".*/\1/p')"
   for plugin in creative-studio hyperframes remotion motion-design creative-director video-scripting logo-design; do
-    other="$(echo "$installed" | grep -o " $plugin@[^ ]*" | grep -v -E "@($NAME|synced|inline)\$")"
+    other="$(grep "^$plugin@" <<<"$installed" | grep -vE "@($NAME|synced|inline)\$")"
     if [ -n "$other" ]; then
-      echo "  kept$other, which is already installed"
+      echo "  kept $other, which is already installed"
       continue
     fi
     action=install
-    if grep -q " $plugin@$NAME\$" <<<"$installed"; then action=update; fi
+    if grep -qx "$plugin@$NAME" <<<"$installed"; then action=update; fi
     if "$CLAUDE" plugin "$action" "$plugin@$NAME"; then
       for skill in $(old_skills "$plugin"); do put_away "$CONFIG/skills/$skill"; done
     else
