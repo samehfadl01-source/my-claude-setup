@@ -1,0 +1,9 @@
+# Dependabot keeps the GitHub Actions used here up to date. Its daily check also starts update-hyperframes.yml,
+# because GitHub starts its own scheduled workflows hours late, or not at all.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: cron
+      cronjob: "17 5 * * *"

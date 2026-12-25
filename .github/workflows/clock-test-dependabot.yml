@@ -1,0 +1,13 @@
+# Temporary: finds out whether a finished Dependabot check can start a workflow. Remove it once the test has its answer.
+name: Clock test (dependabot)
+on:
+  workflow_run:
+    workflows: ["Dependabot Updates"]
+    types: [completed]
+permissions: {}
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: date -u
