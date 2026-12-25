@@ -48,15 +48,15 @@ segments, _ = model.transcribe(
 words = [{"text": w.word.strip(), "start": w.start, "end": w.end} for s in segments for w in s.words]
 ```
 
-Compare the words with the script before using them as captions.
+Compare the words with the script before using them as captions. On a computer with an NVIDIA card it runs there and needs cuBLAS and cuDNN for CUDA 12; if it stops because one of them is missing, use `device="cpu", compute_type="int8"`.
 
 ## 5. Mix and master
 
 ```bash
-"${CLAUDE_SKILL_DIR}/scripts/mix_audio.sh" --vo voice.wav --music music.mp3 --duration 30 --out master.wav
+bash "${CLAUDE_SKILL_DIR}/scripts/mix_audio.sh" --vo voice.wav --music music.mp3 --duration 30 --out master.wav
 ```
 
-It levels any recording, sets the music about 8 dB below the voice in the gaps and 18 dB below it under speech, fades the music out, and prints the measured result. Pass the video's length as `--duration`, so the music covers the end card. `--help` lists the options.
+It levels any recording, sets the music about 8 dB below the voice in the gaps and 18 dB below it under speech, fades the music out, and prints the measured result. Pass the video's length as `--duration`, so the music covers the end card. `--help` lists the options. On Windows run it with the Bash tool, which comes with Git for Windows.
 
 | Delivery | Loudness | True peak |
 | :-- | :-- | :-- |

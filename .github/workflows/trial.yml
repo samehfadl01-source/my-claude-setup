@@ -14,58 +14,37 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 40
     defaults:
       run:
         shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Facts
-        run: |
-          uname -a; bash --version | head -1; echo "autocrlf=$(git config core.autocrlf)"
-          for t in ffmpeg ffprobe node npm npx python python3 py jq perl make winget choco awk gawk mktemp rsync bc brew claude; do printf '%-8s %s\n' $t "$(command -v $t || echo -)"; done
-          echo "HOME=$HOME APPDATA=$APPDATA TMP=$TMP TEMP=$TEMP TMPDIR=$TMPDIR"
-          node -v; python3 --version; python --version; py --version
-        continue-on-error: true
-      - name: What Windows makes of the version on main, which has no .gitattributes
-        if: runner.os == 'Windows'
-        continue-on-error: true
-        run: |
-          git clone -q --depth 1 https://github.com/samehfadl01-source/my-claude-setup.git "$RUNNER_TEMP/main-copy"
-          head -3 "$RUNNER_TEMP/main-copy/install.sh" | od -c | head -4
-          bash "$RUNNER_TEMP/main-copy/install.sh" --help
-      - name: FFmpeg (Windows, winget)
-        if: runner.os == 'Windows'
+      - if: runner.os == 'Windows'
         shell: pwsh
-        continue-on-error: true
         run: |
-          winget --version
-          winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements --disable-interactivity
-          $links = "$env:LOCALAPPDATA\Microsoft\WinGet\Links"
-          Get-ChildItem $links -ErrorAction SilentlyContinue | Select-Object Name, Length
-          [Environment]::GetEnvironmentVariable('Path','User')
-          if (Test-Path "$links\ffmpeg.exe") { Add-Content $env:GITHUB_PATH $links }
-          else { $d = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Recurse -Filter ffmpeg.exe | Select-Object -First 1; if ($d) { Add-Content $env:GITHUB_PATH $d.DirectoryName } }
-      - name: FFmpeg (Windows, Chocolatey if winget failed)
-        if: runner.os == 'Windows'
-        run: command -v ffmpeg || choco install ffmpeg -y --no-progress
-      - name: FFmpeg (macOS)
-        if: runner.os == 'macOS'
+          winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements | Select-Object -Last 3
+          Add-Content $env:GITHUB_PATH "$env:LOCALAPPDATA\Microsoft\WinGet\Links"
+      - if: runner.os == 'macOS'
         run: brew install -q ffmpeg
-      - name: FFmpeg (Linux)
-        if: runner.os == 'Linux'
-        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
-      - name: What ffprobe prints
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg | tail -1
+      - run: time bash scripts/test.sh
+      - name: Burn mixed Arabic captions in (Windows)
+        if: runner.os == 'Windows'
         run: |
-          ffmpeg -version | head -1
-          ffmpeg -y -v error -f lavfi -i testsrc2=s=64x64:d=1 t.mp4
-          ffprobe -v error -select_streams v:0 -show_entries stream=width -of default=nw=1:nk=1 t.mp4 | od -c | head -2
-          x="$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of default=nw=1:nk=1 t.mp4)"; printf '%s' "$x" | od -c | head -2
-          ffmpeg -hide_banner -filters 2>/dev/null | grep -E ' (subtitles|ass|drawtext|ebur128|alimiter|sidechaincompress) ' | cut -c1-60
-      - name: The studio's scripts
-        run: time bash scripts/test.sh
+          mkdir -p show && cd show
+          printf '1\n00:00:00,000 --> 00:00:02,000\nاعمل فيديو مع HyperFrames في 5 دقايق\n' > captions.srt
+          bash -c "$(grep -m 1 '^perl ' ../plugins/creative-studio/skills/rtl-motion/SKILL.md)"
+          ffmpeg -y -v error -i captions.srt captions.ass && sed -i 's/,Arial,16,/,Segoe UI,18,/' captions.ass && grep Style: captions.ass
+          ffmpeg -y -v error -f lavfi -i color=0x1b2a41:s=1280x720:d=1 -vf subtitles=captions.ass -frames:v 1 burn.png
+          mkdir -p clip && cd clip && ffmpeg -y -v error -f lavfi -i testsrc2=s=1080x1920:r=30:d=2 -pix_fmt yuv420p -movflags +faststart test.mp4
+          bash ../../plugins/creative-studio/skills/video-qa/scripts/video_qa.sh test.mp4 | tail -5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: runner.os == 'Windows'
+        with: { name: burn-windows, path: show, retention-days: 1 }
 
-  hyperframes:
+  claude:
     runs-on: windows-latest
     timeout-minutes: 25
     defaults:
@@ -73,75 +52,111 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: choco install ffmpeg -y --no-progress | tail -3
-      - name: The Arabic starter
+      - run: npm install -g @anthropic-ai/claude-code 2>&1 | tail -2; claude --version
+      - name: The seven plugins, from this copy
         run: |
-          mkdir -p "$HOME/Desktop" && cp -R plugins/creative-studio/skills/rtl-motion/assets/hyperframes-rtl-starter "$HOME/Desktop/فيلم عربي 1"
-          cd "$HOME/Desktop/فيلم عربي 1"
-          node -v
-          npx --yes hyperframes@0.10.70 --version
-          npx --yes hyperframes@0.10.70 check || echo "CHECK FAILED $?"
-          npx --yes hyperframes@0.10.70 render --output out.mp4 || echo "RENDER FAILED $?"
-          ls -la
-          ffmpeg -y -v error -ss 3 -i out.mp4 -frames:v 1 frame.png
-          mkdir -p "$GITHUB_WORKSPACE/show" && cp out.mp4 frame.png "$GITHUB_WORKSPACE/show/"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: hyperframes-windows
-          path: show
-          retention-days: 1
+          claude plugin validate . | tail -12
+          claude plugin validate plugins/creative-studio | tail -8
+          claude plugin marketplace add "$(pwd -W)" 2>&1 | tail -1
+          for p in creative-studio hyperframes remotion motion-design creative-director video-scripting logo-design; do claude plugin install $p@my-claude-setup 2>&1 | tail -1; done
+          claude plugin list
+      - name: A skill as Claude reads it on Windows
+        env:
+          ANTHROPIC_BASE_URL: http://127.0.0.1:8765
+          ANTHROPIC_API_KEY: sk-ant-local-test
+          CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+        run: |
+          node .github/trial/capture.mjs "$(pwd -W)/req.jsonl" 8765 & sleep 2
+          for s in creative-studio:video-qa creative-studio:studio creative-studio:sound-design; do timeout 60 claude -p "/$s check render.mp4" </dev/null 2>&1 | tail -1; done
+          node .github/trial/show.mjs req.jsonl
+          kill %1 || true
+      - name: install.sh on a clean configuration
+        run: |
+          export CLAUDE_CONFIG_DIR="$(cd "$RUNNER_TEMP" && pwd -W)/clean"
+          bash install.sh --skills-only 2>&1 | tail -30
+          cat "$CLAUDE_CONFIG_DIR/settings.json"; ls -A "$CLAUDE_CONFIG_DIR"
+      - name: install.sh again, over old copies
+        run: |
+          export CLAUDE_CONFIG_DIR="$(cd "$RUNNER_TEMP" && pwd -W)/clean"
+          mkdir -p "$CLAUDE_CONFIG_DIR"/{rules,scripts,skills/video-qa,skills/studio}; echo x > "$CLAUDE_CONFIG_DIR/rules/creative-studio.md"; echo x > "$CLAUDE_CONFIG_DIR/scripts/mix_audio.sh"
+          printf '# Creative Video Production Studio\nold\n' > "$CLAUDE_CONFIG_DIR/CLAUDE.md"
+          bash install.sh --skills-only 2>&1 | tail -22
+          (cd "$CLAUDE_CONFIG_DIR" && find backups skills rules scripts CLAUDE.md -maxdepth 4 2>/dev/null)
 
-  remotion:
+  deep:
     runs-on: windows-latest
     timeout-minutes: 25
     defaults:
       run:
         shell: bash
     steps:
-      - name: A small Arabic project, set up the way the skills say
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Long paths off, as on a normal PC
+        shell: pwsh
         run: |
-          mkdir -p "$HOME/Desktop/فيلم ريموشن" && cd "$HOME/Desktop/فيلم ريموشن"
-          node -v
-          cat > package.json <<'JSON'
-          { "name": "trial", "private": true, "type": "module" }
-          JSON
-          npm i --no-fund --no-audit remotion @remotion/cli @remotion/google-fonts react react-dom zod typescript @types/react
-          mkdir -p src
-          cat > src/index.ts <<'TS'
-          import { registerRoot } from "remotion";
-          import { Root } from "./Root";
-          registerRoot(Root);
-          TS
-          cat > src/Root.tsx <<'TS'
-          import { AbsoluteFill, Composition, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-          import { loadFont } from "@remotion/google-fonts/Cairo";
+          $k = 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem'
+          "it was $((Get-ItemProperty $k).LongPathsEnabled)"
+          Set-ItemProperty $k -Name LongPathsEnabled -Value 0
+          winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements | Select-Object -Last 3
+          Add-Content $env:GITHUB_PATH "$env:LOCALAPPDATA\Microsoft\WinGet\Links"
+      - name: The plugins at the depth where the app keeps them
+        run: |
+          RPM="$(cd "$LOCALAPPDATA" && pwd)/Packages/Claude_aaaaaaaaaaaaa/LocalCache/Roaming/Claude/local-agent-mode-sessions/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002/rpm"
+          D="$RPM/plugin_01AAAAAAAAAAAAAAAAAAAAAA" H="$RPM/plugin_01BBBBBBBBBBBBBBBBBBBBBB"
+          mkdir -p "$RPM" && cp -R plugins/creative-studio "$D" && cp -R plugins/hyperframes "$H"
+          echo "folder: ${#D}; longest file: $(find "$D" "$H" -type f | awk '{ if (length($0) > m) m = length($0) } END { print m }')"
+          diff -r plugins/creative-studio "$D" && diff -r plugins/hyperframes "$H" && echo "all files are there"
+          mkdir -p ~/Desktop/film && cd ~/Desktop/film
+          ffmpeg -y -v error -f lavfi -i "sine=f=220:r=24000:d=4" -ac 1 voice.wav
+          ffmpeg -y -v error -f lavfi -i testsrc2=s=1080x1920:r=30:d=4 -pix_fmt yuv420p picture.mp4
+          W="$(cd "$D" && pwd -W)"; B="${W//\//\\}"
+          echo "--- forward slashes"; bash "$W/skills/sound-design/scripts/mix_audio.sh" --vo voice.wav --out master.wav
+          echo "--- backslashes"; bash "$B\\skills\\sound-design\\scripts\\mix_audio.sh" --vo voice.wav --out master.wav
+          ffmpeg -y -v error -i picture.mp4 -i master.wav -c:v copy -c:a aac -movflags +faststart render.mp4
+          bash "$B/skills/video-qa/scripts/video_qa.sh" render.mp4 | tail -4
+          bash "$B/skills/openmontage/scripts/setup_openmontage.sh" --where; echo "where: $?"
+          echo "--- a Node script of HyperFrames"; node "$(cd "$H" && pwd -W)/skills/media-use/audio/scripts/heygen-tts.mjs" --help 2>&1 | head -5
+          echo "--- the starter"; cp -R "$W/skills/rtl-motion/assets/hyperframes-rtl-starter" . && ls hyperframes-rtl-starter/assets/fonts | head -3
+      - name: The starter with Windows' own copy command
+        shell: powershell
+        continue-on-error: true
+        run: |
+          $d = "$env:LOCALAPPDATA\Packages\Claude_aaaaaaaaaaaaa\LocalCache\Roaming\Claude\local-agent-mode-sessions\00000000-0000-4000-8000-000000000001\00000000-0000-4000-8000-000000000002\rpm\plugin_01AAAAAAAAAAAAAAAAAAAAAA"
+          $PSVersionTable.PSVersion.ToString()
+          Copy-Item -Recurse "$d\skills\rtl-motion\assets\hyperframes-rtl-starter" "$HOME\Desktop\starter2"
+          (Get-ChildItem -Recurse -File "$HOME\Desktop\starter2").Count
+      - name: Render it
+        run: cd ~/Desktop/film/hyperframes-rtl-starter && npx --yes hyperframes@0.10.70 check 2>&1 | tail -4 && npx --yes hyperframes@0.10.70 render --output out.mp4 2>&1 | tail -2
 
-          const { fontFamily } = loadFont("normal", { weights: ["400", "800"], subsets: ["arabic", "latin"] });
-
-          const Title: React.FC = () => {
-            const frame = useCurrentFrame();
-            const { fps } = useVideoConfig();
-            const scale = spring({ frame, fps, config: { stiffness: 200, damping: 29 } });
-            return (
-              <AbsoluteFill dir="rtl" lang="ar" style={{ background: "#0b0e14", color: "#f4f6f9", fontFamily, fontWeight: 800, fontSize: 110, justifyContent: "center", alignItems: "center", lineHeight: 1.5 }}>
-                <div style={{ transform: `scale(${interpolate(scale, [0, 1], [1.1, 1])})` }}>
-                  حركتك تبدأ من هنا <bdi dir="ltr">4K</bdi>
-                </div>
-              </AbsoluteFill>
-            );
-          };
-
-          export const Root: React.FC = () => (
-            <Composition id="Title" component={Title} width={1080} height={1920} fps={30} durationInFrames={60} />
-          );
-          TS
-          npx remotion render src/index.ts Title out/title.mp4 --codec=h264 --crf=18
-          npx remotion still src/index.ts Title out/title.png --frame=40
-          mkdir -p "$GITHUB_WORKSPACE/show" && cp out/* "$GITHUB_WORKSPACE/show/"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: remotion-windows
-          path: show
-          retention-days: 1
+  openmontage:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The other lines of the new-computer guide
+        shell: pwsh
+        run: |
+          foreach ($id in 'OpenJS.NodeJS.LTS', 'Git.Git', 'Python.Python.3.12', 'Gyan.FFmpeg') {
+            "=== $id"; winget install -e --id $id --accept-source-agreements --accept-package-agreements | Where-Object { $_ -notmatch '[█▒]|^\s*[-\\|/]?\s*$' } | Select-Object -Last 6; "exit $LASTEXITCODE"
+          }
+          Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' -Name LongPathsEnabled -Value 0
+          Add-Content $env:GITHUB_PATH "$env:LOCALAPPDATA\Microsoft\WinGet\Links"
+      - name: OpenMontage on Windows
+        run: |
+          mkdir -p ~/work && cd ~/work
+          time bash "$GITHUB_WORKSPACE/plugins/creative-studio/skills/openmontage/scripts/setup_openmontage.sh"
+          bash "$GITHUB_WORKSPACE/plugins/creative-studio/skills/openmontage/scripts/setup_openmontage.sh" --where
+          cd OpenMontage && .venv/Scripts/python.exe --version && git status -s | head
+          .venv/Scripts/python.exe -m pip list 2>/dev/null | grep -iE "^(faster-whisper|av|scenedetect|yt-dlp|youtube|piper)"
+          .venv/Scripts/python.exe -c "from tools.tool_registry import registry; registry.discover(); print('tools', len(registry.list_all()) if hasattr(registry, 'list_all') else 'ok')"
+      - name: Run it again, as an update
+        run: cd ~/work && time bash "$GITHUB_WORKSPACE/plugins/creative-studio/skills/openmontage/scripts/setup_openmontage.sh" 2>&1 | tail -5
+      - name: Word timestamps, as the sound-design skill gives them
+        run: |
+          cd ~/work && powershell -NoProfile -Command "Add-Type -AssemblyName System.Speech; \$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; \$s.SetOutputToWaveFile('scene01.wav'); \$s.Speak('Good morning. The coffee is ready and the city is still asleep.'); \$s.Dispose()"
+          echo "Good morning. The coffee is ready and the city is still asleep." > scene01.txt
+          awk '/^```python/ { on = 1; next } /^```/ { on = 0 } on' "$GITHUB_WORKSPACE/plugins/creative-studio/skills/sound-design/SKILL.md" | sed 's/language="ar"/language="en"/; s/large-v3-turbo/base/' > words.py
+          echo 'print(words)' >> words.py && PYTHONIOENCODING=utf-8 OpenMontage/.venv/Scripts/python.exe words.py

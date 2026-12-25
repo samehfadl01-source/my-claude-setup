@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "creative-studio",
-      "source": "./",
+      "source": "./plugins/creative-studio",
       "category": "design",
       "tags": ["video", "motion-graphics", "arabic"]
     },

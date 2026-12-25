@@ -1,2 +1,2 @@
-# The same bytes on every computer. Git for Windows would otherwise add CR to every line, and Bash cannot run such scripts.
+# The same bytes on every computer: Git for Windows would otherwise add CR to the end of every line.
 * -text
