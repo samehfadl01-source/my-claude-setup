@@ -37,7 +37,7 @@ Run it again to update. `--skills-only` leaves OpenMontage out. Anything it repl
 | **`video-scripting`** | Hooks, short-form scripts, storyboards and Nano Banana prompts: four skills picked from Frank Heijdenrijk's 106 | [social-media-skills/skills](https://github.com/social-media-skills/skills), MIT |
 | **`logo-design`** | Logos from brief to brand guidelines, with a library of 1,400+ classified marks, by kaankiziltug | [kaankiziltug/logo-design-skill](https://github.com/kaankiziltug/logo-design-skill), MIT |
 
-The last five come straight from their makers' repositories, and each sync or update brings their newest version. `hyperframes` is an unchanged copy of HeyGen's newest release, because a link to HeyGen's repository reaches Claude accounts without its skills. A job looks for a new release four times a day, renders an Arabic scene with it, and publishes it only when that works. If you already have one of these from another marketplace, keep only one copy.
+The last five come straight from their makers' repositories, and each sync or update brings their newest version. `hyperframes` is an unchanged copy of HeyGen's newest release, because a link to HeyGen's repository reaches Claude accounts without its skills. A job looks for a new release every two hours, renders an Arabic scene with it, and publishes it only when that works. If you already have one of these from another marketplace, keep only one copy.
 
 ## Studio skills
 
