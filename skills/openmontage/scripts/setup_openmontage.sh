@@ -1,20 +1,28 @@
 #!/bin/bash
-# Installs or updates OpenMontage in $OPENMONTAGE_DIR, or in ./OpenMontage.
+# Updates the OpenMontage this machine already has, or installs it in ./OpenMontage. $OPENMONTAGE_DIR overrides both.
 #   --where   only print the OpenMontage folder this machine already has
 set -euo pipefail
 
 is_openmontage() { [ -f "$1/AGENT_GUIDE.md" ] && [ -d "$1/remotion-composer" ]; }
 
 find_openmontage() {
-  local dir
+  local dir found
   if [ -n "${OPENMONTAGE_DIR:-}" ] && is_openmontage "$OPENMONTAGE_DIR"; then
     echo "$OPENMONTAGE_DIR"
     return
   fi
-  dir="$PWD" # here, then beside every folder above
+  dir="$PWD" # here, then in every folder above, directly or one folder down
   while :; do
     if is_openmontage "$dir"; then echo "$dir"; return; fi
     if is_openmontage "$dir/OpenMontage"; then echo "$dir/OpenMontage"; return; fi
+    case "$HOME/" in
+      "${dir%/}"/*) ;; # one down from the home folder is Documents and Downloads, where a Mac asks for permission
+      *)
+        for found in "$dir"/*/OpenMontage; do
+          if is_openmontage "$found"; then echo "$found"; return; fi
+        done
+        ;;
+    esac
     [ "$dir" != / ] || break
     dir="$(dirname "$dir")"
   done
@@ -29,7 +37,8 @@ case "${1:-}" in
   *) sed -n '2,3s/^# *//p' "$0"; [ "$1" = -h ] || [ "$1" = --help ]; exit ;;
 esac
 
-DIR="${OPENMONTAGE_DIR:-$PWD/OpenMontage}"
+DIR="${OPENMONTAGE_DIR:-$(find_openmontage)}"
+DIR="${DIR:-$PWD/OpenMontage}"
 if [ ! -e "$DIR" ]; then
   git clone --depth 1 https://github.com/OpenMontageInc/OpenMontage.git "$DIR"
 elif [ -d "$DIR/.git" ]; then
