@@ -37,7 +37,7 @@ Run it again to update. `--skills-only` leaves OpenMontage out. Anything it repl
 | **`video-scripting`** | Hooks, short-form scripts, storyboards and Nano Banana prompts: four skills picked from Frank Heijdenrijk's 106 | [social-media-skills/skills](https://github.com/social-media-skills/skills), MIT |
 | **`logo-design`** | Logos from brief to brand guidelines, with a library of 1,400+ classified marks, by kaankiziltug | [kaankiziltug/logo-design-skill](https://github.com/kaankiziltug/logo-design-skill), MIT |
 
-The last five come straight from their makers' repositories, and each sync or update brings their newest version. `hyperframes` is an unchanged copy of HeyGen's newest release, because a link to HeyGen's repository reaches Claude accounts without its skills. A job looks for a new release every two hours, renders an Arabic scene with it, and publishes it only when that works. If you already have one of these from another marketplace, keep only one copy.
+The last five come straight from their makers' repositories, and each sync or update brings their newest version. `hyperframes` is an unchanged copy of HeyGen's newest release, because a link to HeyGen's repository reaches Claude accounts without its skills. A job looks for a new release every day, renders an Arabic scene with it, and publishes it only when that works. If you already have one of these from another marketplace, keep only one copy.
 
 ## Studio skills
 
@@ -107,7 +107,7 @@ bash my-claude-setup/install.sh
 - **`creative-studio`:** مهارات الاستوديو التسعة: نقطة البداية وترتيب الشغل، والإخراج الفني، والحركة والإيقاع، والكاميرا وبرومبتات الفيديو، والصوت والتعليق الصوتي، والموشن العربي، وتجهيز المشاريع، وOpenMontage، وفحص الجودة قبل التسليم.
 - **`video-scripting`:** أربع مهارات مختارة من Social Media Skills: الـ hooks، وسكريبت الفيديو القصير، والـ storyboard، وبرومبتات صور Nano Banana.
 - **`logo-design`:** تصميم اللوجو من البريف لدليل الهوية، مع مكتبة فيها أكتر من 1400 علامة مصنفة.
-- **`hyperframes`:** نسخة طبق الأصل من آخر إصدار رسمي من HeyGen، لأن الربط المباشر بمستودعهم بيوصل لحساب Claude من غير مهارات. فيه مهمة بتدوّر على إصدار جديد كل ساعتين، وبترندر بيه مشهد عربي، ومبتنشروش غير لو نجح.
+- **`hyperframes`:** نسخة طبق الأصل من آخر إصدار رسمي من HeyGen، لأن الربط المباشر بمستودعهم بيوصل لحساب Claude من غير مهارات. فيه مهمة بتدوّر على إصدار جديد كل يوم، وبترندر بيه مشهد عربي، ومبتنشروش غير لو نجح.
 - **`remotion`** و**`motion-design`** و**`creative-director`** و**`video-scripting`** و**`logo-design`:** بتتسحب من مستودعات أصحابها الرسمية، وكل مزامنة أو تحديث بيجيب أحدث إصدار.
 - **أوصاف المهارات:** Claude Code بيقصّر الأوصاف اللي بيختار منها لما المهارات تكتر. تجهيز الجهاز اللي فوق بيوسّع لها مكان، وكمان `install.sh`. ولو عاوز تعملها بإيدك ضيف `"skillListingBudgetFraction": 0.03` في `~/.claude/settings.json`.
 - **أدوات FFmpeg:** مكساج الصوت، وفحص الجودة، والتصدير لكل منصة. بتشتغل من غير Claude كمان، ومتجرّبة على ويندوز وماك ولينكس بعد كل تعديل.

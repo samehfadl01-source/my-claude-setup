@@ -1,10 +1,11 @@
-# Clock test: is Dependabot's own clock on time, and does it stay quiet when every update is ignored?
+# A clock and nothing else. This check starts update-hyperframes.yml once a day, which is as often as Dependabot allows.
+# It ignores every update, so it never opens a pull request.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: cron
-      cronjob: "28 16 * * *"
+      cronjob: "17 5 * * *"
     ignore:
       - dependency-name: "*"
