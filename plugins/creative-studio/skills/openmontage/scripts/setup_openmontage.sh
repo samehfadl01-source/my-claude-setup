@@ -32,7 +32,12 @@ find_openmontage() {
 }
 
 case "${1:-}" in
-  --where) find_openmontage; exit 0 ;;
+  --where)
+    dir="$(find_openmontage)"
+    # pwd -W exists only in Git Bash: C:/… is a path every Windows program can open, /c/… is not.
+    if [ -n "$dir" ]; then (cd "$dir" && { pwd -W 2>/dev/null || pwd; }); fi
+    exit 0
+    ;;
   '') ;;
   *) sed -n '2,3s/^# *//p' "$0"; [ "$1" = -h ] || [ "$1" = --help ]; exit ;;
 esac
@@ -50,13 +55,37 @@ fi
 
 cd "$DIR"
 
+PY=.venv/bin/python
+case "$(uname -s)" in MINGW* | MSYS*) PY=.venv/Scripts/python.exe ;; esac
+
+# Git Bash has no make, so on Windows these are the steps that OpenMontage's README gives.
+setup_on_windows() {
+  local python
+  for python in "py -3.12" "py -3.13" "py -3.11" "py -3.10" python; do # faster-whisper does not install on 3.14
+    [ ! -x "$PY" ] || break
+    # shellcheck disable=SC2086
+    if $python -c 'import sys; sys.exit(not (3, 10) <= sys.version_info[:2] <= (3, 13))' 2>/dev/null; then $python -m venv .venv; fi
+  done
+  if [ ! -x "$PY" ]; then
+    echo "Error: Python 3.12 is missing. Run: winget install -e --id Python.Python.3.12, then open Claude again." >&2
+    exit 1
+  fi
+  "$PY" -m pip install -q --upgrade pip
+  "$PY" -m pip install -q -r requirements.txt
+  (cd remotion-composer && { npm install || npx --yes npm install; })
+  "$PY" -m pip install -q piper-tts || echo "  [warn] piper-tts did not install" >&2
+  [ -f .env ] || cp .env.example .env
+}
+
 # On an Intel Mac pip has to compile the newest version of a package or two. Without Rust that fails, so there it
 # takes the newest ready-made version instead.
 command -v cargo >/dev/null || export PIP_PREFER_BINARY=1
 
+if [ "$PY" = .venv/Scripts/python.exe ]; then
+  setup_on_windows
 # faster-whisper (word timing) does not install on the newest Python versions. When that is all this machine
 # has, lend uv to OpenMontage's own setup: it then gives OpenMontage a Python 3.12, kept inside its folder.
-if [ ! -x .venv/bin/python ] && ! command -v uv >/dev/null && ! command -v python3.10 >/dev/null &&
+elif [ ! -x "$PY" ] && ! command -v uv >/dev/null && ! command -v python3.10 >/dev/null &&
   python3 -c 'import sys; sys.exit(sys.version_info < (3, 14))'; then
   echo "==> $(python3 --version) is too new for faster-whisper, so OpenMontage gets its own Python 3.12"
   LENT="$(mktemp -d)"
@@ -70,13 +99,13 @@ else
   make setup
 fi
 
-if [ -x .venv/bin/python ]; then
+if [ -x "$PY" ]; then
   # All at once is quicker. If one of them fails, the others still get installed.
   # av 19 breaks faster-whisper 1.2.1, the newest release so far, so it stays below that.
   extras="faster-whisper av<19 scenedetect yt-dlp youtube-transcript-api"
   # shellcheck disable=SC2086
-  .venv/bin/python -m pip install -q --upgrade $extras || for tool in $extras; do
-    .venv/bin/python -m pip install -q --upgrade "$tool" || echo "  [warn] $tool did not install" >&2
+  "$PY" -m pip install -q --upgrade $extras || for tool in $extras; do
+    "$PY" -m pip install -q --upgrade "$tool" || echo "  [warn] $tool did not install" >&2
   done
 fi
 

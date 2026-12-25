@@ -33,7 +33,8 @@ for bin in ffmpeg ffprobe; do
 done
 
 BASE="$(basename "$VIDEO")"
-[ -n "$SHEET" ] || SHEET="$(cd "$(dirname "$VIDEO")" && pwd)/${BASE%.*}_qa_sheet.png"
+# pwd -W exists only in Git Bash: C:/… is a path every Windows program can open, /c/… is not.
+[ -n "$SHEET" ] || SHEET="$(cd "$(dirname "$VIDEO")" && { pwd -W 2>/dev/null || pwd; })/${BASE%.*}_qa_sheet.png"
 mkdir -p "$(dirname "$SHEET")"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT

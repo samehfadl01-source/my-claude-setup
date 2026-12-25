@@ -5,7 +5,7 @@ description: Arabic and RTL motion graphics in HyperFrames, Remotion and FFmpeg.
 
 # Arabic & RTL Motion Graphics
 
-**Starter:** `${CLAUDE_SKILL_DIR}/assets/hyperframes-rtl-starter/` is a tested 9:16 HyperFrames scene with every rule below applied. Copy it into the project rather than starting from an empty file.
+**Starter:** `${CLAUDE_SKILL_DIR}/assets/hyperframes-rtl-starter/` is a tested 9:16 HyperFrames scene with every rule below applied. Copy it into the project rather than starting from an empty file: `cp -R` in the Bash tool, on Windows too, where PowerShell cannot open a path this long.
 
 ## 1. Direction
 
@@ -42,7 +42,7 @@ const { fontFamily } = loadFont("normal", { weights: ["400", "800"], subsets: ["
 ## 5. Captions
 
 - Best: captions as an HTML or React overlay. The browser shapes Arabic correctly and the text can animate.
-- With FFmpeg, use an `.ass` file that names an Arabic font, rather than plain `.srt`. This needs FFmpeg with libass: check with `ffmpeg -hide_banner -filters | grep subtitles`. Homebrew's standard `ffmpeg` has none, so on a Mac use the overlay, or a full build if there is one: `~/.local/bin/ffmpeg-full` or `$(brew --prefix)/opt/ffmpeg-full/bin/ffmpeg`. To get one, `brew install ffmpeg-full` on Apple Silicon. On an Intel Mac, Homebrew would compile it for a long time, so save the ready-made build from https://evermeet.cx/ffmpeg/ (linked from ffmpeg.org) as `~/.local/bin/ffmpeg-full`.
+- With FFmpeg, use an `.ass` file that names an Arabic font, rather than plain `.srt`. This needs FFmpeg with libass: check with `ffmpeg -hide_banner -filters | grep subtitles`. The Windows build from `winget install -e --id Gyan.FFmpeg` has it. Homebrew's standard `ffmpeg` has none, so on a Mac use the overlay, or a full build if there is one: `~/.local/bin/ffmpeg-full` or `$(brew --prefix)/opt/ffmpeg-full/bin/ffmpeg`. To get one, `brew install ffmpeg-full` on Apple Silicon. On an Intel Mac, Homebrew would compile it for a long time, so save the ready-made build from https://evermeet.cx/ffmpeg/ (linked from ffmpeg.org) as `~/.local/bin/ffmpeg-full`.
 - FFmpeg lays every caption line out from left to right, so an Arabic line with an English word in it comes out in the wrong order. Before burning, put the marks U+202B and U+202C around every Arabic line:
 
 ```bash

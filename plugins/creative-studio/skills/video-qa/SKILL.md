@@ -5,12 +5,12 @@ description: Quality gate and delivery export for finished videos. Use after eve
 
 # Pre-Delivery Video QA
 
-A video is not finished until it passes this.
+A video is not finished until it passes this. On Windows run the scripts with the Bash tool, which comes with Git for Windows.
 
 ## 1. Run the checks
 
 ```bash
-"${CLAUDE_SKILL_DIR}/scripts/video_qa.sh" render.mp4
+bash "${CLAUDE_SKILL_DIR}/scripts/video_qa.sh" render.mp4
 ```
 
 It prints `PASS`, `WARN` or `FAIL` for codec, size, frame rate, faststart, decoding, blank opening, loudness (`-17` to `-13 LUFS`), true peak (`-1 dBTP` or lower), length of picture and sound, and a clean ending. It exits with an error when something fails. For TV add the channel's loudness, for example `--lufs -23`.
@@ -36,7 +36,7 @@ ffmpeg -ss 2.5 -i render.mp4 -frames:v 1 frame.png
 ## 3. Export
 
 ```bash
-"${CLAUDE_SKILL_DIR}/scripts/export_social.sh" --in render.mp4 --out delivery.mp4 --preset reels
+bash "${CLAUDE_SKILL_DIR}/scripts/export_social.sh" --in render.mp4 --out delivery.mp4 --preset reels
 ```
 
 - Presets: `youtube` (source size), `reels` (9:16), `feed` (4:5), `square` (1:1), `preview` (light review copy).
