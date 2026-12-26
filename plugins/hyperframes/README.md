@@ -1,6 +1,6 @@
 # HyperFrames skills
 
-An unchanged copy of the `skills` folder of [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) v0.10.73, by HeyGen, under the Apache 2.0 license in `LICENSE`. Its `community` folder is left out.
+An unchanged copy of the `skills` folder of [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) v0.10.74, by HeyGen, under the Apache 2.0 license in `LICENSE`. Its `community` folder is left out.
 
 ```text
 /plugin install hyperframes --marketplace samehfadl01-source/my-claude-setup
